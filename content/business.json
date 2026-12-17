@@ -1,0 +1,25 @@
+{
+  "site_url": "",
+  "name": "Plug In Laptop Care",
+  "phone": "+919099007532",
+  "phone_display": "+91 90990 07532",
+  "whatsapp": "919427478783",
+  "whatsapp_display": "+91 94274 78783",
+  "street": "26, Gayatri Park Society, near Abhilasha Char Rasta, New Sama Road",
+  "city": "Vadodara",
+  "region": "Gujarat",
+  "postcode": "390024",
+  "country": "IN",
+  "google_profile": "https://share.google/Z999hiIj7zYJOgGjT",
+  "maps_query": "Plug In Laptop Care, New Sama Road, Vadodara 390024",
+  "instagram": "https://www.instagram.com/plc_vadodara/",
+  "hours": {
+    "Mo": [["10:00", "13:30"], ["17:00", "19:00"]],
+    "Tu": [["10:00", "13:30"], ["17:00", "19:00"]],
+    "We": [["10:00", "13:30"], ["16:30", "19:00"]],
+    "Th": [["10:00", "13:30"], ["17:00", "19:00"]],
+    "Fr": [["10:00", "13:30"], ["17:00", "19:00"]],
+    "Sa": [["10:00", "13:30"], ["17:00", "19:00"]],
+    "Su": [["10:00", "13:30"], ["17:00", "19:00"]]
+  }
+}
