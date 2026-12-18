@@ -1,38 +1,131 @@
-// Shows "Open now" / "Closed now" using shop hours in India time (Asia/Kolkata).
+// Plug In Laptop Care — small enhancements. The site works without this file.
 (function () {
-  var el = document.querySelector('[data-status]');
-  if (!el || !window.Intl) return;
-  try {
-    var H = JSON.parse(el.getAttribute('data-hours'));
-    var lang = document.documentElement.lang || 'en';
-    var parts = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Kolkata', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-    }).formatToParts(new Date());
-    var get = function (t) { for (var i = 0; i < parts.length; i++) if (parts[i].type === t) return parts[i].value; };
-    var days = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-    var wk = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[get('weekday')];
-    var now = Number(get('hour')) * 60 + Number(get('minute'));
-    var mins = function (s) { var a = s.split(':'); return Number(a[0]) * 60 + Number(a[1]); };
-    var fmt = function (s) {
-      var a = s.split(':');
-      var d = new Date(Date.UTC(2000, 0, 1, Number(a[0]), Number(a[1])));
-      return new Intl.DateTimeFormat(lang + '-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(d);
+  var doc = document.documentElement;
+  doc.classList.add('js');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lang = doc.lang || 'en';
+
+  // Header turns solid after scrolling
+  var top = document.querySelector('.top');
+  var onScroll = function () { if (top) top.classList.toggle('solid', window.scrollY > 24); };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Mobile menu
+  var mb = document.querySelector('.mbtn');
+  if (mb && top) {
+    mb.addEventListener('click', function () {
+      var open = top.classList.toggle('open');
+      mb.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    top.querySelectorAll('.menu a').forEach(function (a) {
+      a.addEventListener('click', function () { top.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); });
+    });
+  }
+
+  // Reveal on scroll + counters + steps line
+  var count = function (el) {
+    var end = parseFloat(el.getAttribute('data-count'));
+    var dec = (el.getAttribute('data-count').split('.')[1] || '').length;
+    var suf = el.getAttribute('data-suf') || '';
+    if (reduce) { el.textContent = end.toFixed(dec) + suf; return; }
+    var t0 = null, dur = 1400;
+    var step = function (t) {
+      if (!t0) t0 = t;
+      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = (end * e).toFixed(dec) + suf;
+      if (p < 1) requestAnimationFrame(step);
     };
-    var today = H[days[wk]] || [];
-    var text = '';
-    for (var i = 0; i < today.length; i++) {
-      if (now >= mins(today[i][0]) && now < mins(today[i][1])) {
-        text = el.getAttribute('data-open').replace('{t}', fmt(today[i][1]));
-        el.classList.add('is-open');
-        break;
+    requestAnimationFrame(step);
+  };
+  var items = document.querySelectorAll('.rv,[data-count],.steps');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        el.classList.add('in');
+        if (el.hasAttribute('data-count')) count(el);
+        io.unobserve(el);
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  // Spotlight that follows the pointer on service tiles
+  document.querySelectorAll('.tile').forEach(function (t) {
+    t.addEventListener('pointermove', function (ev) {
+      var r = t.getBoundingClientRect();
+      t.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+      t.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+    });
+  });
+
+  // Problem picker -> service + WhatsApp message
+  var picker = document.getElementById('picker');
+  if (picker) {
+    var data = JSON.parse(document.getElementById('picker-data').textContent);
+    var box = document.getElementById('answer');
+    picker.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        picker.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        var svc = data.services[b.getAttribute('data-svc')];
+        var msg = data.msg.replace('{p}', b.textContent.trim());
+        box.classList.remove('empty');
+        box.innerHTML = '';
+        var ib = document.createElement('span'); ib.className = 'ib';
+        ib.innerHTML = document.getElementById('icon-' + b.getAttribute('data-svc')).innerHTML;
+        var h = document.createElement('h3'); h.textContent = svc.t;
+        var p = document.createElement('p'); p.textContent = svc.d;
+        var a = document.createElement('a'); a.className = 'btn wa';
+        a.href = 'https://wa.me/' + data.wa + '?text=' + encodeURIComponent(msg);
+        a.rel = 'noopener';
+        a.innerHTML = document.getElementById('icon-whatsapp').innerHTML;
+        a.appendChild(document.createTextNode(data.send));
+        box.appendChild(ib); box.appendChild(h); box.appendChild(p); box.appendChild(a);
+      });
+    });
+  }
+
+  // Open now / closed now, in India time
+  var el = document.querySelector('[data-status]');
+  if (el && window.Intl) {
+    try {
+      var H = JSON.parse(el.getAttribute('data-hours'));
+      var parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      }).formatToParts(new Date());
+      var get = function (t) { for (var i = 0; i < parts.length; i++) if (parts[i].type === t) return parts[i].value; };
+      var days = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+      var wk = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[get('weekday')];
+      var now = Number(get('hour')) * 60 + Number(get('minute'));
+      var mins = function (s) { var a = s.split(':'); return Number(a[0]) * 60 + Number(a[1]); };
+      var fmt = function (s) {
+        var a = s.split(':');
+        var d = new Date(Date.UTC(2000, 0, 1, Number(a[0]), Number(a[1])));
+        return new Intl.DateTimeFormat(lang + '-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(d);
+      };
+      var today = H[days[wk]] || [];
+      var text = '';
+      for (var i = 0; i < today.length; i++) {
+        if (now >= mins(today[i][0]) && now < mins(today[i][1])) {
+          text = el.getAttribute('data-open').replace('{t}', fmt(today[i][1]));
+          el.classList.add('is-open');
+          break;
+        }
       }
-    }
-    if (!text) {
-      var next = null;
-      for (var j = 0; j < today.length && !next; j++) if (mins(today[j][0]) > now) next = today[j];
-      for (var k = 1; k < 8 && !next; k++) { var d = H[days[(wk + k) % 7]]; if (d && d.length) next = d[0]; }
-      if (next) text = el.getAttribute('data-closed').replace('{t}', fmt(next[0]));
-    }
-    if (text) { el.textContent = text; el.hidden = false; }
-  } catch (e) { /* status is optional */ }
+      if (!text) {
+        var next = null;
+        for (var j = 0; j < today.length && !next; j++) if (mins(today[j][0]) > now) next = today[j];
+        for (var k = 1; k < 8 && !next; k++) { var d = H[days[(wk + k) % 7]]; if (d && d.length) next = d[0]; }
+        if (next) text = el.getAttribute('data-closed').replace('{t}', fmt(next[0]));
+      }
+      if (text) { el.textContent = text; el.hidden = false; }
+      var row = document.querySelector('.hours tr[data-days~="' + days[wk] + '"]');
+      if (row) row.classList.add('today');
+    } catch (e) { /* optional */ }
+  }
 })();

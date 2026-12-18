@@ -2,7 +2,7 @@
 """Builds the Plug In Laptop Care website into the docs/ folder.
 
 Edit the text in content/*.json (business.json holds phone, address and hours),
-then run:  python3 build.py
+then run:  python3 build.py   (on Windows: py build.py)
 Nothing needs installing: it uses only Python's standard library.
 """
 import html
@@ -17,13 +17,18 @@ OUT = ROOT / "docs"
 LANGS = ["en", "gu", "hi"]
 LANG_SHORT = {"en": "EN", "gu": "ગુજ", "hi": "हिं"}
 FONTS = {
-    "en": "family=Plus+Jakarta+Sans:wght@400;600;700;800",
-    "gu": "family=Noto+Sans+Gujarati:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@700;800",
-    "hi": "family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@700;800",
+    "en": "family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800",
+    "gu": "family=Noto+Sans+Gujarati:wght@400;500;600;700;800&family=Sora:wght@600;700;800",
+    "hi": "family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Sora:wght@600;700;800",
 }
-HOME_SERVICES = ["motherboard", "screen", "ssd", "refurb"]
-ALL_SERVICES = ["motherboard", "diagnosis", "screen", "keyboard", "battery", "ssd",
-                "windows", "antivirus", "cleaning", "desktop", "refurb", "pickup"]
+# Bento layout: (service, size). size: big = 2x2, wide = 2x1, "" = 1x1
+HOME_BENTO = [("motherboard", "big"), ("screen", "wide"), ("ssd", ""), ("refurb", ""),
+              ("keyboard", ""), ("battery", ""), ("cleaning", ""), ("pickup", "")]
+ALL_BENTO = [("motherboard", "big"), ("screen", "wide"), ("ssd", ""), ("refurb", ""),
+             ("diagnosis", ""), ("keyboard", ""), ("battery", ""), ("windows", ""),
+             ("antivirus", ""), ("cleaning", ""), ("desktop", ""), ("pickup", "")]
+MARQUEE = ["motherboard", "ssd", "screen", "keyboard", "battery", "windows", "antivirus", "cleaning", "refurb", "pickup"]
+HOURS_ROW_DAYS = ["Mo Tu Th Fr Sa Su", "We"]  # which days each row in "hours_rows" covers
 PAGES = {"home": "", "services": "services.html"}
 
 B = json.loads((ROOT / "content" / "business.json").read_text("utf-8"))
@@ -48,9 +53,12 @@ ICON_PATHS = {
     "pin": '<path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     "check": '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    "x": '<path d="M7 7l10 10M17 7 7 17"/>',
     "plug": '<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/>',
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
-    "open": '<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>',
+    "star": '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    "google": '<path d="M20 12.2c0-.6 0-1.1-.1-1.7H12v3.3h4.5a3.9 3.9 0 0 1-1.7 2.5v2h2.7c1.6-1.5 2.5-3.6 2.5-6.1z"/><path d="M12 20.5c2.3 0 4.2-.8 5.5-2.1l-2.7-2.1c-.8.5-1.7.8-2.8.8a4.9 4.9 0 0 1-4.6-3.4H4.6v2.1A8.5 8.5 0 0 0 12 20.5z"/><path d="M7.4 13.7a5 5 0 0 1 0-3.4V8.2H4.6a8.5 8.5 0 0 0 0 7.6z"/><path d="M12 6.9c1.3 0 2.4.4 3.3 1.3l2.4-2.4A8.5 8.5 0 0 0 4.6 8.2l2.8 2.1A4.9 4.9 0 0 1 12 6.9z"/>',
+    "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
 }
 HL_ICONS = ["motherboard", "pickup", "refurb", "clock"]
 
@@ -59,22 +67,96 @@ def icon(name):
     return f'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">{ICON_PATHS[name]}</svg>'
 
 
-HERO_ART = """<svg viewBox="0 0 320 240" aria-hidden="true">
-<circle cx="268" cy="44" r="34" fill="#2b5ee6"/><circle cx="40" cy="206" r="46" fill="#2b5ee6"/>
-<rect x="80" y="48" width="160" height="110" rx="8" fill="#0b1b3f"/><rect x="90" y="58" width="140" height="90" rx="3" fill="#dbeafe"/>
-<g stroke="#1e3a8a" stroke-width="3"><path d="M145 75v7M155 75v7M165 75v7M175 75v7M145 122v7M155 122v7M165 122v7M175 122v7M128 92h7M128 102h7M128 112h7M185 92h7M185 102h7M185 112h7"/></g>
-<rect x="135" y="82" width="50" height="40" rx="4" fill="#1e3a8a"/><rect x="148" y="94" width="24" height="16" rx="2" fill="#3b82f6"/>
-<circle cx="212" cy="76" r="12" fill="#22c55e"/><path d="M206 76l4 4 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M60 158h200l16 22H44z" fill="#bfdbfe"/><rect x="140" y="163" width="40" height="5" rx="2" fill="#93c5fd"/>
-<g transform="rotate(-35 262 140)"><rect x="255" y="96" width="14" height="40" rx="5" fill="#f97316"/><rect x="259.5" y="136" width="5" height="42" fill="#e2e8f0"/></g>
+# ---------- Illustrations ----------
+TRACES = ["M106 100H180L200 120H245", "M106 170H245", "M106 240H180L205 195H245",
+          "M454 110H385L360 145H315", "M454 170H315", "M454 232H385L360 195H315",
+          "M260 56V135", "M300 56V135", "M260 284V205", "M300 284V205"]
+
+
+def hero_art():
+    static = "".join(f'<path d="{d}"/>' for d in TRACES)
+    live = "".join(f'<path class="trace{" slow" if i % 2 else ""}" d="{d}"/>' for i, d in enumerate(TRACES))
+    pins = "".join(f'<path d="M{x} 128v7M{x} 205v7"/>' for x in range(255, 310, 10)) + \
+        "".join(f'<path d="M238 {y}h7M315 {y}h7"/>' for y in range(145, 200, 10))
+    parts = ('<rect x="140" y="72" width="14" height="6" rx="1"/><rect x="190" y="252" width="14" height="6" rx="1"/>'
+             '<rect x="400" y="74" width="16" height="6" rx="1"/><rect x="392" y="256" width="6" height="14" rx="1"/>'
+             '<rect x="128" y="200" width="6" height="14" rx="1"/><rect x="415" y="196" width="14" height="6" rx="1"/>')
+    caps = ('<circle cx="150" cy="140" r="7"/><circle cx="420" cy="140" r="7"/><circle cx="160" cy="268" r="6"/>'
+            '<circle cx="345" cy="262" r="6"/><circle cx="215" cy="80" r="6"/>')
+    return f"""<svg viewBox="0 0 560 470" aria-hidden="true">
+<defs>
+<linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a57"/><stop offset="1" stop-color="#0a1330"/></linearGradient>
+<linearGradient id="hs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071230"/><stop offset="1" stop-color="#0b1d4a"/></linearGradient>
+<linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26366a"/><stop offset="1" stop-color="#0c1532"/></linearGradient>
+<linearGradient id="hc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+<linearGradient id="hscan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity="0"/><stop offset=".5" stop-color="#22d3ee" stop-opacity=".35"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient>
+<radialGradient id="hg"><stop offset="0" stop-color="#22d3ee" stop-opacity=".7"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+<radialGradient id="hfloor"><stop offset="0" stop-color="#3b82f6" stop-opacity=".55"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
+<clipPath id="hclip"><rect x="106" y="56" width="348" height="228" rx="8"/></clipPath>
+</defs>
+<ellipse cx="280" cy="350" rx="270" ry="46" fill="url(#hfloor)"/>
+<rect x="90" y="40" width="380" height="260" rx="18" fill="url(#hl)" stroke="rgba(255,255,255,.14)"/>
+<rect x="106" y="56" width="348" height="228" rx="8" fill="url(#hs)"/>
+<g clip-path="url(#hclip)">
+<g fill="none" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round">{static}</g>
+<g fill="none" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round" opacity=".95">{live}</g>
+<g fill="#1e40af">{parts}</g>
+<g fill="none" stroke="#3b82f6" stroke-width="2">{caps}</g>
+<circle class="pulse" cx="280" cy="170" r="80" fill="url(#hg)"/>
+<g stroke="#93c5fd" stroke-width="2.5">{pins}</g>
+<rect x="245" y="135" width="70" height="70" rx="9" fill="url(#hc)"/>
+<rect x="257" y="147" width="46" height="46" rx="5" fill="#0a1330" opacity=".55"/>
+<text x="280" y="176" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="14" fill="#fff">PLC</text>
+<rect class="scan" x="106" y="40" width="348" height="40" fill="url(#hscan)"/>
+</g>
+<path d="M70 300H490L534 338Q538 346 528 346H32Q22 346 26 338Z" fill="url(#hb)" stroke="rgba(255,255,255,.12)"/>
+<rect x="236" y="303" width="88" height="6" rx="3" fill="#33467f"/>
+<path d="M104 44H456" stroke="rgba(255,255,255,.25)" stroke-width="1.5" stroke-linecap="round"/>
 </svg>"""
 
 
-def href(frm, to, page):
+BOARD_ART = """<svg viewBox="0 0 480 320" aria-hidden="true">
+<rect x="10" y="10" width="460" height="300" rx="20" fill="#0b2a66" stroke="#1e40af" stroke-width="2"/>
+<g fill="none" stroke="#1e4fb8" stroke-width="2" stroke-linecap="round">
+<path d="M30 70H140L160 90H230"/><path d="M30 150H120"/><path d="M30 250H150L175 225H300"/><path d="M450 60H360L340 80H300"/>
+<path d="M450 150H400"/><path d="M450 270H390L370 250H330"/><path d="M230 30V60"/><path d="M380 290V250"/>
+</g>
+<g fill="#1e3a8a" stroke="#3b6fe0" stroke-width="1.5">
+<rect x="60" y="100" width="70" height="70" rx="8"/><rect x="170" y="60" width="90" height="60" rx="8"/>
+<rect x="160" y="140" width="56" height="56" rx="6"/><rect x="390" y="100" width="50" height="80" rx="6"/>
+<rect x="60" y="200" width="44" height="34" rx="5"/><rect x="230" y="250" width="70" height="30" rx="5"/>
+</g>
+<g fill="none" stroke="#3b82f6" stroke-width="2"><circle cx="140" cy="250" r="9"/><circle cx="330" cy="70" r="9"/><circle cx="420" cy="225" r="9"/></g>
+<rect class="faultchip" x="300" y="170" width="60" height="44" rx="6"/>
+<g stroke="#93c5fd" stroke-width="2"><path d="M310 163v7M320 163v7M330 163v7M340 163v7M350 163v7M310 214v7M320 214v7M330 214v7M340 214v7M350 214v7"/></g>
+<g class="ring"><circle cx="330" cy="192" r="46" fill="rgba(34,211,238,.08)" stroke="#22d3ee" stroke-width="4"/><path d="M363 225l38 38" stroke="#22d3ee" stroke-width="9" stroke-linecap="round"/></g>
+</svg>"""
+
+BIG_TILE_ART = """<svg class="art" viewBox="0 0 300 260" aria-hidden="true">
+<defs><radialGradient id="bt"><stop offset="0" stop-color="#22d3ee" stop-opacity=".45"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+<linearGradient id="bc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+<circle cx="170" cy="120" r="120" fill="url(#bt)"/>
+<g fill="none" stroke="#1e3a8a" stroke-width="2"><path d="M20 80H90L110 100H135M20 170H135M300 90H240L215 110H205M300 160H205M150 0V75M190 0V75M150 240V165M190 240V165"/></g>
+<g fill="none" stroke="#22d3ee" stroke-width="2.4"><path class="trace" d="M20 80H90L110 100H135"/><path class="trace slow" d="M300 160H205"/><path class="trace" d="M190 0V75"/><path class="trace slow" d="M150 240V165"/></g>
+<rect x="135" y="75" width="70" height="90" rx="10" fill="url(#bc)"/><rect x="148" y="90" width="44" height="60" rx="6" fill="#050a1a" opacity=".5"/>
+</svg>"""
+
+SHIELD_ART = """<svg class="shield" viewBox="0 0 200 230" aria-hidden="true">
+<defs><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cffafe"/></linearGradient></defs>
+<path d="M100 8l82 30v62c0 56-35 101-82 122C53 201 18 156 18 100V38z" fill="url(#sh)"/>
+<path d="M100 30l62 23v48c0 44-27 80-62 97-35-17-62-53-62-97V53z" fill="#1d4ed8"/>
+<rect x="58" y="78" width="84" height="54" rx="6" fill="#bfdbfe"/><rect x="64" y="84" width="72" height="42" rx="3" fill="#0b1d4a"/>
+<path d="M48 140H152L160 150H40Z" fill="#bfdbfe"/>
+<path d="M84 105l12 12 22-24" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>"""
+
+
+# ---------- Helpers ----------
+def href(frm, to, page, anchor=""):
     """Relative link from a page in language `frm` to `page` in language `to`."""
     base = "" if frm == "en" else "../"
     d = "" if to == "en" else f"{to}/"
-    return (base + d + PAGES[page]) or "./"
+    return ((base + d + PAGES[page]) or "./") + anchor
 
 
 def absolute(lang, page):
@@ -83,8 +165,8 @@ def absolute(lang, page):
     return f"{site}/{d}{PAGES[page]}"
 
 
-def wa_link(t):
-    return f"https://wa.me/{B['whatsapp']}?text={urllib.parse.quote(t['wa_text'])}"
+def wa_link(text):
+    return f"https://wa.me/{B['whatsapp']}?text={urllib.parse.quote(text)}"
 
 
 def tel():
@@ -148,10 +230,10 @@ def head(lang, page):
 <html lang="{lang}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#050a1a">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
@@ -161,6 +243,7 @@ def head(lang, page):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{FONTS[lang]}&display=swap">
 <link rel="stylesheet" href="{asset}assets/style.css">
+<script>document.documentElement.classList.add('js')</script>
 {ld}</head>
 <body>
 """
@@ -171,63 +254,247 @@ CUR = ' aria-current="true"'
 
 def header(lang, page):
     t = T[lang]
-    cur = lambda p: ' aria-current="page"' if p == page else ""
+    n = t["nav2"]
+    home_a = "" if page == "home" else href(lang, lang, "home")
     langs = "".join(
         f'<a href="{href(lang, l, page)}" lang="{l}" hreflang="{l}" title="{e(T[l]["lang_name"])}"'
-        f'{CUR if l == lang else ""}>{LANG_SHORT[l]}</a>'
-        for l in LANGS)
+        f'{CUR if l == lang else ""}>{LANG_SHORT[l]}</a>' for l in LANGS)
+    svc_cur = ' aria-current="page"' if page == "services" else ""
     return f"""<a class="skip" href="#main">{e(t['skip'])}</a>
 <header class="top"><div class="wrap bar">
-<a class="brand" href="{href(lang, lang, 'home')}"><span class="logo">{icon('plug')}</span><span>Plug In <b>Laptop Care</b></span></a>
-<nav class="menu" aria-label="Main"><a href="{href(lang, lang, 'home')}"{cur('home')}>{e(t['nav']['home'])}</a><a href="{href(lang, lang, 'services')}"{cur('services')}>{e(t['nav']['services'])}</a><a href="#contact">{e(t['nav']['contact'])}</a></nav>
+<a class="brand" href="{href(lang, lang, 'home')}"><span class="logo">{icon('plug')}</span><span>Plug In <em>Laptop Care</em></span></a>
+<nav class="menu" id="menu" aria-label="Main">
+<a href="{href(lang, lang, 'services')}"{svc_cur}>{e(n['services'])}</a>
+<a href="#how">{e(n['how'])}</a>
+<a href="{home_a}#reviews">{e(n['reviews'])}</a>
+<a href="{home_a}#visit">{e(n['visit'])}</a>
+</nav>
 <nav class="langs" aria-label="Language">{langs}</nav>
+<button class="mbtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="btn glow" href="{e(wa_link(t['wa_text']))}" rel="noopener">{icon('whatsapp')}WhatsApp</a>
 </div></header>
 <main id="main">
 """
 
 
-def buttons(t, light=False):
-    cls = "light" if light else "pri"
-    return (f'<div class="btns"><a class="btn {cls}" href="{tel()}">{icon("phone")}{e(t["call"])}</a>'
-            f'<a class="btn wa" href="{e(wa_link(t))}">{icon("whatsapp")}{e(t["whatsapp"])}</a></div>')
+def cta_buttons(t, ghost=True):
+    second = "ghost" if ghost else "dark"
+    return (f'<div class="btns"><a class="btn glow" href="{e(wa_link(t["wa_text"]))}" rel="noopener">{icon("whatsapp")}{e(t["whatsapp"])}</a>'
+            f'<a class="btn {second}" href="{tel()}">{icon("phone")}{e(t["call"])}</a></div>')
 
 
-def status_attr(t):
-    return (f'data-status data-hours="{e(json.dumps(B["hours"]))}" '
-            f'data-open="{e(t["open_now"])}" data-closed="{e(t["closed_now"])}" hidden')
-
-
-def card(t, key, feat=False):
-    s = t["services"][key]
-    return (f'<article class="card{" feat" if feat else ""}"><span class="badge">{icon(key)}</span>'
-            f'<h3>{e(s["t"])}</h3><p>{e(s["d"])}</p></article>')
+def status_span(t):
+    return (f'<span class="status" data-status data-hours="{e(json.dumps(B["hours"]))}" '
+            f'data-open="{e(t["open_now"])}" data-closed="{e(t["closed_now"])}" hidden></span>')
 
 
 def hours_table(t):
-    rows = "".join(f"<tr><td>{e(d)}</td><td>{'<br>'.join(e(x) for x in h.split(', '))}</td></tr>"
-                   for d, h in t["hours_rows"])
+    rows = "".join(
+        f'<tr data-days="{days}"><td>{e(d)}</td><td>{"<br>".join(e(x) for x in h.split(", "))}</td></tr>'
+        for days, (d, h) in zip(HOURS_ROW_DAYS, t["hours_rows"]))
     return f'<table class="hours">{rows}</table>'
+
+
+# ---------- Sections ----------
+def sec_hero(lang):
+    t = T[lang]
+    f = t["float"]
+    track = "".join(f"<span>{e(t['services'][k]['t'])}</span>" for k in MARQUEE)
+    return f"""
+<section class="hero"><div class="wrap hero-g">
+<div>
+<p class="eyebrow rv"><b>{icon('motherboard')}</b>{e(t['hero_eyebrow'])}</p>
+<h1 class="rv d1"><span>{e(t['hero_h1a'])}</span><span class="grad">{e(t['hero_h1b'])}</span></h1>
+<p class="lede rv d2">{e(t['hero_p'])}</p>
+<div class="rv d3">{cta_buttons(t)}</div>
+<div class="trust rv d3"><a href="{e(B['google_profile'])}" rel="noopener"><span class="stars" aria-hidden="true">★★★★★</span>{e(t['rating'])}</a>{status_span(t)}</div>
+</div>
+<div class="stage rv d2">
+{hero_art()}
+<div class="chipcard c1"><i>{icon('star')}</i><span><strong>4.9 ★</strong>{e(f['rating'])}</span></div>
+<div class="chipcard c2"><i>{icon('antivirus')}</i><span><strong>{e(f['warranty'])}</strong>{e(f['warranty_s'])}</span></div>
+<div class="chipcard c3"><i>{icon('pickup')}</i><span><strong>{e(f['pickup'])}</strong>{e(f['pickup_s'])}</span></div>
+</div>
+</div>
+<div class="marquee" aria-hidden="true"><div class="track">{track}{track}</div></div>
+</section>
+"""
+
+
+def sec_stats(lang):
+    t = T[lang]
+    items = "".join(
+        f'<div class="stat rv{" d" + str(min(i, 3)) if i else ""}"><span class="num" data-count="{e(n)}" data-suf="{e(s)}">{e(n)}{e(s)}</span><p>{e(l)}</p></div>'
+        for i, (n, s, l) in enumerate(t["stats"]))
+    return f'<section class="stats"><div class="wrap stat-g">{items}</div></section>\n'
+
+
+def sec_why(lang):
+    t = T[lang]
+    left = "".join(f"<li>{icon('x')}<span>{e(x)}</span></li>" for x in t["why_left"])
+    right = "".join(f"<li>{icon('check')}<span>{e(x)}</span></li>" for x in t["why_right"])
+    return f"""
+<section><div class="wrap why-g">
+<div class="board rv">
+<span class="tag bad">{e(t['fault'])}</span><span class="tag good">{icon('check')}{e(t['fixed'])}</span>
+{BOARD_ART}
+</div>
+<div>
+<p class="kicker rv">{e(t['why_kicker'])}</p>
+<h2 class="rv d1">{e(t['why_h2'])}</h2>
+<p class="lede rv d2">{e(t['why_p'])}</p>
+<div class="vs rv d3">
+<div class="old"><h3>{e(t['why_left_t'])}</h3><ul>{left}</ul></div>
+<div class="new"><h3>{e(t['why_right_t'])}</h3><ul>{right}</ul></div>
+</div>
+</div>
+</div></section>
+"""
+
+
+def tile(t, key, size):
+    s = t["services"][key]
+    art = BIG_TILE_ART if size == "big" else ""
+    return (f'<article class="tile rv {size}">{art}<span class="ib">{icon(key)}</span>'
+            f'<h3>{e(s["t"])}</h3><p>{e(s["d"])}</p></article>')
+
+
+def sec_bento(lang, layout, more):
+    t = T[lang]
+    link = (f'<div class="more"><a class="btn line" href="{href(lang, lang, "services")}">{e(t["all_services"])}{icon("arrow")}</a></div>'
+            if more else "")
+    return f"""
+<section class="bento-s" id="services"><div class="wrap">
+<div class="head"><div><p class="kicker rv">{e(t['bento_kicker'])}</p><h2 class="rv d1">{e(t['bento_h2'])}</h2></div><p class="lede rv d2">{e(t['bento_p'])}</p></div>
+<div class="bento">{''.join(tile(t, k, s) for k, s in layout)}</div>
+{link}
+</div></section>
+"""
+
+
+def sec_picker(lang):
+    t = T[lang]
+    chips = "".join(f'<button type="button" aria-pressed="false" data-svc="{k}">{e(lbl)}</button>' for k, lbl in t["symptoms"])
+    data = {"wa": B["whatsapp"], "msg": t["sym_msg"], "send": t["sym_send"],
+            "services": {k: t["services"][k] for k, _ in t["symptoms"]}}
+    data_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    tpl = "".join(f'<template id="icon-{k}">{icon(k)}</template>' for k in sorted({k for k, _ in t["symptoms"]} | {"whatsapp"}))
+    return f"""
+<section class="sym"><div class="wrap">
+<p class="kicker rv">{e(t['sym_kicker'])}</p>
+<h2 class="rv d1">{e(t['sym_h2'])}</h2>
+<p class="lede rv d2">{e(t['sym_p'])}</p>
+<div class="sym-g">
+<div class="chips rv d2" id="picker" role="group" aria-label="{e(t['sym_h2'])}">{chips}</div>
+<div class="answer empty rv d3" id="answer" aria-live="polite"><p>{e(t['sym_pick'])}</p></div>
+</div>
+</div>
+<script type="application/json" id="picker-data">{data_json}</script>{tpl}
+</section>
+"""
+
+
+def sec_steps(lang):
+    t = T[lang]
+    steps = "".join(f"<li>{e(s)}</li>" for s in t["steps"])
+    return f"""
+<section id="how"><div class="wrap">
+<p class="kicker rv">{e(t['how_kicker'])}</p>
+<h2 class="rv d1">{e(t['steps_h2'])}</h2>
+<ol class="steps">{steps}</ol>
+</div></section>
+"""
+
+
+def sec_reviews(lang):
+    t = T[lang]
+    themes = "".join(f"<li>{icon('check')}{e(x)}</li>" for x in t["reviews_list"])
+    return f"""
+<section class="rev" id="reviews"><div class="wrap">
+<div class="rev-card rv">
+<div>
+<p class="kicker">{e(t['rev_kicker'])}</p>
+<p class="score">4.9</p>
+<div class="stars" aria-hidden="true">★★★★★</div>
+<p class="sub">{e(t['rating'])}</p>
+<a class="btn dark" href="{e(B['google_profile'])}" rel="noopener">{icon('google')}{e(t['reviews_link'])}</a>
+</div>
+<div><h2>{e(t['reviews_h2'])}</h2><p class="intro">{e(t['reviews_intro'])}</p><ul class="themes">{themes}</ul></div>
+</div>
+</div></section>
+"""
+
+
+def sec_refurb(lang):
+    t = T[lang]
+    return f"""
+<section class="refurb"><div class="wrap">
+<div class="ref-card rv">
+<div><p class="kicker">{e(t['refurb_kicker'])}</p><h2>{e(t['refurb_h2'])}</h2><p>{e(t['refurb_p'])}</p>
+<div class="btns"><a class="btn" href="{e(wa_link(t['refurb_wa']))}" rel="noopener">{icon('whatsapp')}{e(t['refurb_btn'])}</a></div></div>
+{SHIELD_ART}
+</div>
+</div></section>
+"""
+
+
+def sec_visit(lang):
+    t = T[lang]
+    return f"""
+<section id="visit"><div class="wrap visit-g">
+<div class="vcard rv">
+<p class="kicker">{e(t['visit_kicker'])}</p>
+<h2>{e(t['visit_h2'])}</h2>
+<div class="vrow"><span class="ib">{icon('pin')}</span><div><strong>{e(t['address_label'])}</strong><div class="v">{e(t['address'])}</div></div></div>
+<div class="vrow"><span class="ib">{icon('clock')}</span><div><strong>{e(t['hours_label'])}</strong>{hours_table(t)}</div></div>
+<div class="vrow"><span class="ib">{icon('phone')}</span><div><strong>{e(t['phone_label'])}</strong><a href="{tel()}">{e(B['phone_display'])}</a></div></div>
+<div class="vrow"><span class="ib">{icon('whatsapp')}</span><div><strong>{e(t['whatsapp_label'])}</strong><a href="{e(wa_link(t['wa_text']))}" rel="noopener">{e(B['whatsapp_display'])}</a></div></div>
+<div class="btns"><a class="btn glow" href="{e(maps_dir())}" rel="noopener">{icon('pin')}{e(t['directions'])}</a></div>
+</div>
+<div class="mapbox rv d1"><iframe title="{e(t['map_title'])}" src="{e(maps_embed())}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+</div></section>
+"""
+
+
+def sec_final(lang):
+    t = T[lang]
+    return f"""
+<section class="final" id="contact"><div class="wrap">
+<h2 class="rv"><span>{e(t['final_h2a'])}</span><span class="grad">{e(t['final_h2b'])}</span></h2>
+<p class="rv d1">{e(t['cta_p'])}</p>
+<div class="rv d2">{cta_buttons(t)}</div>
+</div></section>
+"""
 
 
 def footer(lang):
     t = T[lang]
+    n = t["nav2"]
+    other_langs = "".join(f'<li><a href="{href(lang, l, "home")}" lang="{l}">{e(T[l]["lang_name"])}</a></li>' for l in LANGS)
     return f"""</main>
 <footer class="foot"><div class="wrap">
 <div class="foot-g">
-<div><strong>{e(B['name'])}</strong><p>{e(t['footer_note'])}</p><p>{e(t['address'])}</p></div>
+<div><a class="brand" href="{href(lang, lang, 'home')}"><span class="logo">{icon('plug')}</span><span>Plug In <em>Laptop Care</em></span></a>
+<p style="margin-top:18px">{e(t['footer_note'])}</p><p>{e(t['address'])}</p></div>
 <div><strong>{e(t['nav']['contact'])}</strong><ul>
-<li>{e(t['phone_label'])}: <a href="{tel()}">{e(B['phone_display'])}</a></li>
-<li>{e(t['whatsapp_label'])}: <a href="{e(wa_link(t))}">{e(B['whatsapp_display'])}</a></li>
+<li><a href="{tel()}">{e(B['phone_display'])}</a></li>
+<li><a href="{e(wa_link(t['wa_text']))}" rel="noopener">WhatsApp {e(B['whatsapp_display'])}</a></li>
+<li><a href="{e(maps_dir())}" rel="noopener">{e(t['directions'])}</a></li>
 </ul></div>
-<div><strong>{e(t['nav']['services'])}</strong><ul>
-<li><a href="{href(lang, lang, 'services')}">{e(t['nav']['services'])}</a></li>
+<div><strong>{e(n['services'])}</strong><ul>
+<li><a href="{href(lang, lang, 'home')}">{e(t['nav']['home'])}</a></li>
+<li><a href="{href(lang, lang, 'services')}">{e(t['all_services'])}</a></li>
+{other_langs}
+</ul></div>
+<div><strong>{e(n['reviews'])}</strong><ul>
 <li><a href="{e(B['google_profile'])}" rel="noopener">{e(t['google'])}</a></li>
-<li><a href="{e(B['instagram'])}" rel="noopener">{e(t['instagram'])}</a></li>
+<li><a href="{e(B['instagram'])}" rel="noopener">Instagram @plc_vadodara</a></li>
 </ul></div>
 </div>
-<p class="copy">© {date.today().year} {e(B['name'])}, {e(B['city'])}</p>
+<div class="wordmark" aria-hidden="true">Plug In Laptop Care</div>
+<div class="copy"><span>© {date.today().year} {e(B['name'])}</span><span>{e(B['city'])}, {e(B['region'])}</span></div>
 </div></footer>
-<div class="mbar"><a class="btn pri" href="{tel()}">{icon('phone')}{e(t['phone_label'])}</a><a class="btn wa" href="{e(wa_link(t))}">{icon('whatsapp')}WhatsApp</a></div>
+<div class="mbar"><a class="btn dark" href="{tel()}" style="background:#1b2a57">{icon('phone')}{e(t['phone_label'])}</a><a class="btn wa" href="{e(wa_link(t['wa_text']))}" rel="noopener">{icon('whatsapp')}WhatsApp</a></div>
 <script src="{'' if lang == 'en' else '../'}assets/site.js" defer></script>
 </body>
 </html>
@@ -235,81 +502,29 @@ def footer(lang):
 
 
 def home(lang):
-    t = T[lang]
-    hl = "".join(f'<div><span class="badge">{icon(i)}</span><p><strong>{e(h["t"])}</strong><span>{e(h["d"])}</span></p></div>'
-                 for i, h in zip(HL_ICONS, t["highlights"]))
-    checks = "".join(f"<li>{icon('check')}<span>{e(x)}</span></li>" for x in t["reviews_list"])
-    return head(lang, "home") + header(lang, "home") + f"""
-<section class="hero"><div class="wrap hero-g">
-<div>
-<a class="pill" href="{e(B['google_profile'])}" rel="noopener"><span class="star">★</span>{e(t['rating'])}</a>
-<h1>{e(t['hero_h1'])}</h1>
-<p class="lead">{e(t['hero_p'])}</p>
-{buttons(t, light=True)}
-<p class="loc"><span>{icon('pin')}{e(t['loc_line'])}</span><span class="status" {status_attr(t)}></span></p>
-</div>
-<div class="hero-art">{HERO_ART}</div>
-</div></section>
-
-<section class="strip"><div class="wrap hl">{hl}</div></section>
-
-<section><div class="wrap">
-<div class="head"><h2>{e(t['services_h2'])}</h2><a class="btn ghost" href="{href(lang, lang, 'services')}">{e(t['services_more'])}{icon('arrow')}</a></div>
-<div class="cards">{''.join(card(t, k, i == 0) for i, k in enumerate(HOME_SERVICES))}</div>
-</div></section>
-
-<section class="reviews"><div class="wrap rev-g">
-<div><h2>{e(t['reviews_h2'])}</h2><p class="score">4.9<small>★</small></p><p>{e(t['rating'])}</p>
-<a class="btn ghost" href="{e(B['google_profile'])}" rel="noopener">{e(t['reviews_link'])}{icon('arrow')}</a></div>
-<div><p>{e(t['reviews_intro'])}</p><ul class="checks">{checks}</ul></div>
-</div></section>
-
-<section id="contact"><div class="wrap visit-g">
-<div>
-<h2>{e(t['visit_h2'])}</h2>
-<div class="info">
-<div><span class="badge">{icon('pin')}</span><div><strong>{e(t['address_label'])}</strong><div class="v">{e(t['address'])}</div></div></div>
-<div><span class="badge">{icon('clock')}</span><div><strong>{e(t['hours_label'])}</strong><div class="v">{hours_table(t)}</div></div></div>
-<div><span class="badge">{icon('phone')}</span><div><strong>{e(t['phone_label'])}</strong><div class="v"><a href="{tel()}">{e(B['phone_display'])}</a></div></div></div>
-<div><span class="badge">{icon('whatsapp')}</span><div><strong>{e(t['whatsapp_label'])}</strong><div class="v"><a href="{e(wa_link(t))}">{e(B['whatsapp_display'])}</a></div></div></div>
-</div>
-<div class="btns"><a class="btn pri" href="{e(maps_dir())}" rel="noopener">{icon('pin')}{e(t['directions'])}</a></div>
-</div>
-<iframe class="map" title="{e(t['map_title'])}" src="{e(maps_embed())}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-</div></section>
-""" + footer(lang)
+    return (head(lang, "home") + header(lang, "home") + sec_hero(lang) + sec_stats(lang) + sec_why(lang)
+            + sec_bento(lang, HOME_BENTO, True) + sec_picker(lang) + sec_steps(lang) + sec_reviews(lang)
+            + sec_refurb(lang) + sec_visit(lang) + sec_final(lang) + footer(lang))
 
 
 def services(lang):
     t = T[lang]
-    steps = "".join(f"<li>{e(s)}</li>" for s in t["steps"])
-    return head(lang, "services") + header(lang, "services") + f"""
-<section class="page-hero"><div class="wrap">
-<h1>{e(t['svc_h1'])}</h1>
-<p>{e(t['svc_intro'])}</p>
-{buttons(t, light=True)}
+    hero = f"""
+<section class="phero"><div class="wrap">
+<p class="kicker rv">{e(t['hero_eyebrow'])}</p>
+<h1 class="rv d1">{e(t['svc_h1'])}</h1>
+<p class="lede rv d2">{e(t['svc_intro'])}</p>
+<div class="rv d3">{cta_buttons(t)}</div>
 </div></section>
-
-<section><div class="wrap">
-<div class="cards">{''.join(card(t, k, k == 'motherboard') for k in ALL_SERVICES)}</div>
-</div></section>
-
-<section class="reviews"><div class="wrap">
-<h2>{e(t['steps_h2'])}</h2>
-<ol class="steps">{steps}</ol>
-</div></section>
-
-<section class="cta" id="contact"><div class="wrap">
-<h2>{e(t['cta_h2'])}</h2>
-<p>{e(t['cta_p'])}</p>
-{buttons(t, light=True)}
-<p class="meta">{e(t['address'])}</p>
-</div></section>
-""" + footer(lang)
+"""
+    return (head(lang, "services") + header(lang, "services") + hero + sec_bento(lang, ALL_BENTO, False)
+            + sec_picker(lang) + sec_why(lang) + sec_steps(lang) + sec_final(lang) + footer(lang))
 
 
 def favicon():
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#1d4ed8"/>'
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+            '<stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>'
+            '<rect width="24" height="24" rx="6" fill="url(#g)"/>'
             '<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(2.4 2.4) scale(.8)">'
             f'{ICON_PATHS["plug"]}</g></svg>\n')
 

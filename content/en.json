@@ -3,7 +3,11 @@
   "lang_name": "English",
   "locale": "en_IN",
   "skip": "Skip to content",
-  "nav": {"home": "Home", "services": "Services", "contact": "Contact"},
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "contact": "Contact"
+  },
   "home_title": "Laptop Repair in Vadodara | Chip-Level Motherboard Repair | Plug In Laptop Care",
   "home_desc": "Chip-level laptop and motherboard repair, SSD upgrades, screen, keyboard and battery repair, and refurbished laptops with a 6-month warranty. New Sama Road, Vadodara. Call +91 90990 07532.",
   "services_title": "Laptop & Desktop Repair Services in Vadodara | Plug In Laptop Care",
@@ -15,10 +19,22 @@
   "rating": "4.9★ on Google · 130+ reviews",
   "loc_line": "New Sama Road, Vadodara · Open 7 days",
   "highlights": [
-    {"t": "Chip-level repair", "d": "The faulty component is repaired, not just swapped."},
-    {"t": "Free pick-up & drop", "d": "Within 2 km of the shop."},
-    {"t": "Refurbished laptops", "d": "Fair prices with a 6-month warranty."},
-    {"t": "Open 7 days", "d": "Morning and evening hours."}
+    {
+      "t": "Chip-level repair",
+      "d": "The faulty component is repaired, not just swapped."
+    },
+    {
+      "t": "Free pick-up & drop",
+      "d": "Within 2 km of the shop."
+    },
+    {
+      "t": "Refurbished laptops",
+      "d": "Fair prices with a 6-month warranty."
+    },
+    {
+      "t": "Open 7 days",
+      "d": "Morning and evening hours."
+    }
   ],
   "services_h2": "What we repair",
   "services_more": "See all services",
@@ -37,8 +53,14 @@
   "address": "26, Gayatri Park Society, near Abhilasha Char Rasta, New Sama Road, Vadodara 390024",
   "hours_label": "Opening hours",
   "hours_rows": [
-    ["Mon, Tue, Thu, Fri, Sat, Sun", "10:00 AM – 1:30 PM, 5:00 – 7:00 PM"],
-    ["Wednesday", "10:00 AM – 1:30 PM, 4:30 – 7:00 PM"]
+    [
+      "Mon, Tue, Thu, Fri, Sat, Sun",
+      "10:00 AM – 1:30 PM, 5:00 – 7:00 PM"
+    ],
+    [
+      "Wednesday",
+      "10:00 AM – 1:30 PM, 4:30 – 7:00 PM"
+    ]
   ],
   "open_now": "Open now · until {t}",
   "closed_now": "Closed now · opens at {t}",
@@ -49,18 +71,54 @@
   "svc_h1": "Laptop and desktop repair services",
   "svc_intro": "Bring your laptop or desktop to our shop on New Sama Road, or ask for free pick-up and drop within 2 km. Send your laptop model and the problem on WhatsApp.",
   "services": {
-    "motherboard": {"t": "Chip-level motherboard repair", "d": "Laptop dead, not charging or no display? We trace the exact faulty chip or component on the motherboard and repair it, instead of replacing the whole board."},
-    "diagnosis": {"t": "Diagnosis and troubleshooting", "d": "Hardware and software problems checked properly, with the fault explained to you before the repair."},
-    "screen": {"t": "Screen replacement", "d": "Broken, cracked, lined or blank laptop displays replaced."},
-    "keyboard": {"t": "Keyboard replacement", "d": "Keys not working or missing? We replace the laptop keyboard."},
-    "battery": {"t": "Battery repair", "d": "Battery not charging or draining fast? We check it and repair it."},
-    "ssd": {"t": "SSD upgrade", "d": "Swap a slow hard disk for an SSD, so your laptop starts faster and runs smoother."},
-    "windows": {"t": "Windows installation", "d": "Windows installation and software troubleshooting for laptops and desktops."},
-    "antivirus": {"t": "Antivirus solutions", "d": "Antivirus set-up to protect your computer from viruses and malware."},
-    "cleaning": {"t": "Cleaning and servicing", "d": "Internal cleaning and servicing of your laptop."},
-    "desktop": {"t": "Desktop repair", "d": "Desktop computers repaired too, from diagnosis to component-level repair."},
-    "refurb": {"t": "Refurbished laptops", "d": "Second-hand and refurbished laptops at fair prices, with a 6-month warranty."},
-    "pickup": {"t": "Free pick-up and drop", "d": "Free pick-up and drop within 2 km of the shop."}
+    "motherboard": {
+      "t": "Chip-level motherboard repair",
+      "d": "Laptop dead, not charging or no display? We trace the exact faulty chip or component on the motherboard and repair it, instead of replacing the whole board."
+    },
+    "diagnosis": {
+      "t": "Diagnosis and troubleshooting",
+      "d": "Hardware and software problems checked properly, with the fault explained to you before the repair."
+    },
+    "screen": {
+      "t": "Screen replacement",
+      "d": "Broken, cracked, lined or blank laptop displays replaced."
+    },
+    "keyboard": {
+      "t": "Keyboard replacement",
+      "d": "Keys not working or missing? We replace the laptop keyboard."
+    },
+    "battery": {
+      "t": "Battery repair",
+      "d": "Battery not charging or draining fast? We check it and repair it."
+    },
+    "ssd": {
+      "t": "SSD upgrade",
+      "d": "Swap a slow hard disk for an SSD, so your laptop starts faster and runs smoother."
+    },
+    "windows": {
+      "t": "Windows installation",
+      "d": "Windows installation and software troubleshooting for laptops and desktops."
+    },
+    "antivirus": {
+      "t": "Antivirus solutions",
+      "d": "Antivirus set-up to protect your computer from viruses and malware."
+    },
+    "cleaning": {
+      "t": "Cleaning and servicing",
+      "d": "Internal cleaning and servicing of your laptop."
+    },
+    "desktop": {
+      "t": "Desktop repair",
+      "d": "Desktop computers repaired too, from diagnosis to component-level repair."
+    },
+    "refurb": {
+      "t": "Refurbished laptops",
+      "d": "Second-hand and refurbished laptops at fair prices, with a 6-month warranty."
+    },
+    "pickup": {
+      "t": "Free pick-up and drop",
+      "d": "Free pick-up and drop within 2 km of the shop."
+    }
   },
   "steps_h2": "How it works",
   "steps": [
@@ -74,5 +132,123 @@
   "wa_text": "Hello Plug In Laptop Care, I need help with my laptop. Model: ... Problem: ...",
   "instagram": "Instagram",
   "google": "Google Business Profile",
-  "footer_note": "Laptop and desktop repair, New Sama Road, Vadodara."
+  "footer_note": "Laptop and desktop repair, New Sama Road, Vadodara.",
+  "nav2": {
+    "services": "Services",
+    "how": "How it works",
+    "reviews": "Reviews",
+    "visit": "Visit"
+  },
+  "hero_eyebrow": "Chip-level laptop repair · Vadodara",
+  "hero_h1a": "Don't replace it.",
+  "hero_h1b": "Repair it.",
+  "float": {
+    "rating": "Google rating",
+    "warranty": "6-month warranty",
+    "warranty_s": "on refurbished laptops",
+    "pickup": "Free pick-up & drop",
+    "pickup_s": "within 2 km"
+  },
+  "stats": [
+    [
+      "4.9",
+      "★",
+      "Google rating"
+    ],
+    [
+      "130",
+      "+",
+      "Google reviews"
+    ],
+    [
+      "6",
+      "",
+      "months' warranty on refurbished laptops"
+    ],
+    [
+      "2",
+      " km",
+      "free pick-up & drop radius"
+    ],
+    [
+      "7",
+      "",
+      "days a week open"
+    ]
+  ],
+  "why_kicker": "Our speciality",
+  "why_h2": "We fix the chip, not swap the board.",
+  "why_p": "Instead of replacing the whole motherboard, we trace the exact faulty component and repair it. The motherboard isn't damaged further, and your laptop lasts longer.",
+  "why_left_t": "Board replacement",
+  "why_left": [
+    "The whole motherboard is replaced",
+    "Your original board is gone"
+  ],
+  "why_right_t": "Chip-level repair",
+  "why_right": [
+    "The exact faulty component is repaired",
+    "Your original board stays in your laptop",
+    "The fault is explained to you before the repair"
+  ],
+  "fault": "Fault found",
+  "fixed": "Repaired",
+  "bento_kicker": "Services",
+  "bento_h2": "Everything your laptop needs.",
+  "bento_p": "From a dead motherboard to a faster SSD, under one roof on New Sama Road.",
+  "sym_kicker": "Quick help",
+  "sym_h2": "What's wrong with your laptop?",
+  "sym_p": "Tap the problem. We'll show the right service and start a WhatsApp message for you.",
+  "symptoms": [
+    [
+      "motherboard",
+      "Won't turn on"
+    ],
+    [
+      "motherboard",
+      "Not charging"
+    ],
+    [
+      "screen",
+      "Broken or blank screen"
+    ],
+    [
+      "keyboard",
+      "Keys not working"
+    ],
+    [
+      "ssd",
+      "Running very slow"
+    ],
+    [
+      "antivirus",
+      "Virus or pop-ups"
+    ],
+    [
+      "battery",
+      "Battery drains fast"
+    ],
+    [
+      "cleaning",
+      "Dusty, needs servicing"
+    ],
+    [
+      "windows",
+      "Windows problem"
+    ]
+  ],
+  "sym_pick": "Choose a problem above",
+  "sym_send": "Send on WhatsApp",
+  "sym_msg": "Hello Plug In Laptop Care, my laptop problem: {p}. Model: ...",
+  "how_kicker": "How it works",
+  "rev_kicker": "Reviews",
+  "refurb_kicker": "Refurbished laptops",
+  "refurb_h2": "Pre-owned laptops, with a 6-month warranty.",
+  "refurb_p": "Second-hand and refurbished laptops at fair prices. Ask on WhatsApp for what's in stock today.",
+  "refurb_btn": "Ask what's in stock",
+  "refurb_wa": "Hello Plug In Laptop Care, which refurbished laptops do you have in stock today?",
+  "visit_kicker": "Visit us",
+  "today": "Today",
+  "final_h2a": "Laptop trouble?",
+  "final_h2b": "Let's fix it.",
+  "all_services": "All services"
 }
