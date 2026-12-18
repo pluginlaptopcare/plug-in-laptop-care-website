@@ -23,7 +23,7 @@ FONTS = {
 }
 HOME_SERVICES = ["motherboard", "screen", "ssd", "refurb"]
 ALL_SERVICES = ["motherboard", "diagnosis", "screen", "keyboard", "battery", "ssd",
-                "windows", "antivirus", "cleaning", "desktop", "refurb", "pickup"]
+                "windows", "antivirus", "cleaning", "desktop", "refurb"]
 PAGES = {"home": "", "services": "services.html"}
 
 B = json.loads((ROOT / "content" / "business.json").read_text("utf-8"))
@@ -52,7 +52,7 @@ ICON_PATHS = {
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     "open": '<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>',
 }
-HL_ICONS = ["motherboard", "pickup", "refurb", "clock"]
+HL_ICONS = ["motherboard", "diagnosis", "refurb", "clock"]
 
 
 def icon(name):
