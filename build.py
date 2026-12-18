@@ -240,7 +240,7 @@ def head(lang, page):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:locale" content="{t['locale']}">
-{seo}<link rel="icon" href="{asset}assets/favicon.svg" type="image/svg+xml">
+{seo}{icons(asset)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{FONTS[lang]}&display=swap">
@@ -267,7 +267,8 @@ def brand(lang, page):
     back = ' data-vt="back"' if page != "home" else ""
     if LOGO:
         asset = "" if lang == "en" else "../"
-        inner = f'<img class="logo-img" src="{asset}assets/{LOGO.name}" alt="Plug In Laptop Care">'
+        inner = (f'<img class="logo-img" src="{asset}assets/{LOGO.name}" alt="" width="44" height="44">'
+                 f'<span>Plug In <em>Laptop Care</em></span>')
     else:
         inner = f'<span class="logo">{icon("plug")}</span><span>Plug In <em>Laptop Care</em></span>'
     return f'<a class="brand" href="{href(lang, lang, "home")}" data-pf{back}>{inner}</a>'
@@ -543,6 +544,13 @@ def services(lang):
             + sec_picker(lang) + sec_why(lang) + sec_steps(lang) + sec_final(lang) + footer(lang))
 
 
+def icons(asset):
+    if (ROOT / "src" / "favicon.png").exists():
+        return (f'<link rel="icon" href="{asset}assets/favicon.png" type="image/png">\n'
+                f'<link rel="apple-touch-icon" href="{asset}assets/apple-touch-icon.png">')
+    return f'<link rel="icon" href="{asset}assets/favicon.svg" type="image/svg+xml">'
+
+
 def favicon():
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
             '<stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>'
@@ -559,6 +567,9 @@ def main():
     shutil.copy(ROOT / "src" / "site.js", OUT / "assets" / "site.js")
     if LOGO:
         shutil.copy(LOGO, OUT / "assets" / LOGO.name)
+    for extra in ("favicon.png", "apple-touch-icon.png"):
+        if (ROOT / "src" / extra).exists():
+            shutil.copy(ROOT / "src" / extra, OUT / "assets" / extra)
     (OUT / "assets" / "favicon.svg").write_text(favicon(), "utf-8")
     for lang in LANGS:
         d = OUT if lang == "en" else OUT / lang

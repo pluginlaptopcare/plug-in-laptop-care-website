@@ -37,7 +37,8 @@ section{padding:110px 0;position:relative}
 .bar{display:flex;align-items:center;gap:8px 22px;min-height:76px}
 .brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;font:800 19px/1 var(--display);letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
 .brand em{font-style:normal;color:var(--sky)}
-.logo-img{height:44px;width:auto;display:block;border-radius:10px}
+.logo-img{height:46px;width:46px;display:block;flex:none;filter:drop-shadow(0 0 10px rgba(34,211,238,.35)) drop-shadow(0 0 1px rgba(255,255,255,.4));transition:transform .5s var(--spring)}
+.brand:hover .logo-img{transform:rotate(-6deg) scale(1.06)}
 .logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#2563eb,#06b6d4);box-shadow:0 6px 24px -6px rgba(34,211,238,.7)}
 .menu{display:flex;gap:2px}
 .menu a,.langs a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;color:rgba(255,255,255,.78);text-decoration:none;font-weight:600;font-size:15px;transition:color .2s,background .2s}
@@ -327,7 +328,7 @@ html:active-view-transition-type(fade)::view-transition-new(root){animation:.5s 
   section{padding:68px 0}
   .wrap{padding:0 18px}
   .bar{min-height:66px}
-  .brand{font-size:15px;line-height:1.1}.brand .logo{width:36px;height:36px}.top .brand em{display:block}
+  .brand{font-size:15px;line-height:1.1}.brand .logo{width:36px;height:36px}.logo-img{width:40px;height:40px}.top .brand em{display:block}
   .bar{gap:8px}.langs a{padding:0 9px}
   .top .btn{display:none}
   .hero{padding-top:110px}
@@ -359,3 +360,4 @@ html:active-view-transition-type(fade)::view-transition-new(root){animation:.5s 
   *,*::before,*::after{animation:none!important;transition:none!important}
   .js .rv{opacity:1;transform:none}
 }
+@media (max-width:400px){.top .brand>span{display:none}}
