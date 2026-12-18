@@ -175,6 +175,17 @@ def tel():
     return f"tel:{B['phone']}"
 
 
+def reviews_url():
+    """All Google reviews. Uses the Place ID when set, otherwise the profile link."""
+    pid = B.get("google_place_id")
+    return f"https://search.google.com/local/reviews?placeid={urllib.parse.quote(pid)}" if pid else B["google_profile"]
+
+
+def write_review_url():
+    pid = B.get("google_place_id")
+    return f"https://search.google.com/local/writereview?placeid={urllib.parse.quote(pid)}" if pid else B["google_profile"]
+
+
 def maps_dir():
     return "https://www.google.com/maps/dir/?api=1&destination=" + urllib.parse.quote(B["maps_query"])
 
@@ -347,7 +358,8 @@ def sec_hero(lang):
 def sec_stats(lang):
     t = T[lang]
     items = "".join(
-        f'<div class="stat rv{" d" + str(min(i, 3)) if i else ""}"><span class="num" data-count="{e(n)}" data-suf="{e(s)}">{e(n)}{e(s)}</span><p>{e(l)}</p></div>'
+        f'<div class="stat rv{" d" + str(min(i, 3)) if i else ""}"><span class="num" data-count="{e(n)}" data-suf="{e(s)}"'
+        f'{[" data-live=\"rating\"", " data-live=\"count\"", "", ""][i] if i < 4 else ""}>{e(n)}{e(s)}</span><p>{e(l)}</p></div>'
         for i, (n, s, l) in enumerate(t["stats"]))
     return f'<section class="stats"><div class="wrap stat-g">{items}</div></section>\n'
 
@@ -432,18 +444,26 @@ def sec_steps(lang):
 def sec_reviews(lang):
     t = T[lang]
     themes = "".join(f"<li>{icon('check')}{e(x)}</li>" for x in t["reviews_list"])
+    key, pid = B.get("google_maps_api_key", ""), B.get("google_place_id", "")
+    live = (f'<div class="live" id="live-reviews" data-key="{e(key)}" data-place="{e(pid)}" data-count-tpl="{e(t["rev_count"])}" hidden>'
+            f'<div class="live-head"><h3>{e(t["rev_latest"])}</h3><span class="gattr">{icon("google")}{e(t["rev_from"])}</span></div>'
+            f'<div class="rlist" id="rlist"></div></div>') if key and pid else ""
     return f"""
 <section class="rev" id="reviews"><div class="wrap">
 <div class="rev-card rv">
 <div>
 <p class="kicker">{e(t['rev_kicker'])}</p>
-<p class="score">4.9</p>
+<p class="score" data-live="rating">4.9</p>
 <div class="stars" aria-hidden="true">★★★★★</div>
-<p class="sub">{e(t['rating'])}</p>
-<a class="btn dark" href="{e(B['google_profile'])}" rel="noopener">{icon('google')}{e(t['reviews_link'])}</a>
+<p class="sub" data-live="sub">{e(t['rating'])}</p>
+<div class="rbtns">
+<a class="btn dark" href="{e(reviews_url())}" rel="noopener">{icon('google')}{e(t['rev_all'])}</a>
+<a class="btn line" href="{e(write_review_url())}" rel="noopener">{icon('star')}{e(t['rev_write'])}</a>
+</div>
 </div>
 <div><h2>{e(t['reviews_h2'])}</h2><p class="intro">{e(t['reviews_intro'])}</p><ul class="themes">{themes}</ul></div>
 </div>
+{live}
 </div></section>
 """
 
@@ -510,6 +530,8 @@ def footer(lang):
 {other_langs}
 </ul></div>
 <div><strong>{e(n['reviews'])}</strong><ul>
+<li><a href="{e(reviews_url())}" rel="noopener">{e(t['rev_all'])}</a></li>
+<li><a href="{e(write_review_url())}" rel="noopener">{e(t['rev_write'])}</a></li>
 <li><a href="{e(B['google_profile'])}" rel="noopener">{e(t['google'])}</a></li>
 <li><a href="{e(B['instagram'])}" rel="noopener">Instagram @plc_vadodara</a></li>
 </ul></div>

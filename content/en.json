@@ -241,5 +241,13 @@
   "today": "Today",
   "final_h2a": "Laptop trouble?",
   "final_h2b": "Let's fix it.",
-  "all_services": "All services"
+  "all_services": "All services",
+  "rev_all": "See all reviews on Google",
+  "rev_write": "Write a review",
+  "rev_latest": "Latest reviews on Google",
+  "rev_count": "{n} Google reviews",
+  "rev_from": "Reviews from Google",
+  "qr_h": "Happy with our work?",
+  "qr_p": "Scan to review us on Google. It helps other customers find us.",
+  "qr_thanks": "Thank you!"
 }

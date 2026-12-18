@@ -52,6 +52,7 @@
       var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
       el.textContent = (end * e).toFixed(dec) + suf;
       if (p < 1) requestAnimationFrame(step);
+      else el.textContent = el.getAttribute('data-count') + suf;
     };
     requestAnimationFrame(step);
   };
@@ -107,6 +108,63 @@
         box.appendChild(ib); box.appendChild(h); box.appendChild(p); box.appendChild(a);
       });
     });
+  }
+
+  // Live Google reviews (only when an API key and Place ID are set in content/business.json)
+  var live = document.getElementById('live-reviews');
+  if (live) {
+    var esc = function (x) { var d = document.createElement('div'); d.textContent = x == null ? '' : String(x); return d.innerHTML; };
+    var render = function (place) {
+      var n = place.userRatingCount, r = place.rating;
+      if (typeof r === 'number') {
+        document.querySelectorAll('[data-live="rating"]').forEach(function (el) {
+          el.setAttribute('data-count', r.toFixed(1));
+          el.textContent = r.toFixed(1) + (el.classList.contains('num') ? '★' : '');
+        });
+      }
+      if (typeof n === 'number') {
+        var label = live.getAttribute('data-count-tpl').replace('{n}', n.toLocaleString(lang + '-IN'));
+        document.querySelectorAll('[data-live="sub"]').forEach(function (el) { el.textContent = label; });
+        document.querySelectorAll('[data-live="count"]').forEach(function (el) {
+          el.setAttribute('data-count', n); el.setAttribute('data-suf', ''); el.textContent = n + '';
+        });
+      }
+      var list = document.getElementById('rlist');
+      var html = '';
+      (place.reviews || []).forEach(function (rv) {
+        var a = rv.authorAttribution || {};
+        var stars = '★★★★★'.slice(0, Math.round(rv.rating || 0)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(rv.rating || 0));
+        var text = rv.text || rv.originalText || '';
+        var pic = a.photoURI ? '<img src="' + esc(a.photoURI) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="ph">' + esc((a.displayName || '?').charAt(0)) + '</span>';
+        var who = '<span>' + pic + '</span><span><strong>' + esc(a.displayName || '') + '</strong><span>' + esc(rv.relativePublishTimeDescription || '') + '</span></span>';
+        html += '<article class="rv-item">' +
+          (a.uri ? '<a class="rv-who" href="' + esc(a.uri) + '" rel="noopener">' + who + '</a>' : '<div class="rv-who">' + who + '</div>') +
+          '<div class="stars" aria-label="' + esc(rv.rating) + '/5">' + stars + '</div>' +
+          (text ? '<p>' + esc(text) + '</p>' : '') + '</article>';
+      });
+      if (html) { list.innerHTML = html; live.hidden = false; }
+    };
+    window.plcMapsReady = function () {
+      google.maps.importLibrary('places').then(function (lib) {
+        var place = new lib.Place({ id: live.getAttribute('data-place'), requestedLanguage: lang });
+        return place.fetchFields({ fields: ['rating', 'userRatingCount', 'reviews'] }).then(function () { render(place); });
+      }).catch(function () { /* keep the built-in summary */ });
+    };
+    var loadMaps = function () {
+      if (window.google && window.google.maps && window.google.maps.importLibrary) { window.plcMapsReady(); return; }
+      var sc = document.createElement('script');
+      sc.async = true;
+      sc.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(live.getAttribute('data-key')) +
+        '&v=weekly&loading=async&language=' + lang + '&callback=plcMapsReady';
+      document.head.appendChild(sc);
+    };
+    // Load Google only when the reviews come near the screen (faster page, fewer API calls)
+    if ('IntersectionObserver' in window) {
+      var lo = new IntersectionObserver(function (en) {
+        if (en.some(function (x) { return x.isIntersecting; })) { lo.disconnect(); loadMaps(); }
+      }, { rootMargin: '600px 0px' });
+      lo.observe(document.getElementById('reviews') || live);
+    } else { loadMaps(); }
   }
 
   // Open now / closed now, in India time
