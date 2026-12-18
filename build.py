@@ -30,6 +30,8 @@ ALL_BENTO = [("motherboard", "big"), ("screen", "wide"), ("ssd", ""), ("refurb",
 MARQUEE = ["motherboard", "ssd", "screen", "keyboard", "battery", "windows", "antivirus", "cleaning", "refurb", "pickup"]
 HOURS_ROW_DAYS = ["Mo Tu Th Fr Sa Su", "We"]  # which days each row in "hours_rows" covers
 PAGES = {"home": "", "services": "services.html"}
+# Put the shop logo in src/ as logo.svg, logo.png, logo.webp or logo.jpg and it is used automatically.
+LOGO = next((p for p in (ROOT / "src" / f"logo.{x}" for x in ("svg", "png", "webp", "jpg")) if p.exists()), None)
 
 B = json.loads((ROOT / "content" / "business.json").read_text("utf-8"))
 T = {l: json.loads((ROOT / "content" / f"{l}.json").read_text("utf-8")) for l in LANGS}
@@ -243,13 +245,32 @@ def head(lang, page):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{FONTS[lang]}&display=swap">
 <link rel="stylesheet" href="{asset}assets/style.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>{HEAD_JS}</script>
+<script type="speculationrules">{{"prerender":[{{"where":{{"selector_matches":"a[data-pf]"}},"eagerness":"moderate"}}]}}</script>
 {ld}</head>
 <body>
 """
 
 
+HEAD_JS = ("(function(){var d=document.documentElement;d.classList.add('js');"
+           "if(!('onpagereveal' in window))d.classList.add('no-vt','intro');"
+           "addEventListener('pagereveal',function(e){if(!e.viewTransition){d.classList.add('intro');return}var t='push';"
+           "try{var a=navigation.activation,s=sessionStorage.getItem('plc-vt');"
+           "if(a&&a.navigationType==='traverse'&&a.from&&a.entry&&a.entry.index<a.from.index)t='back';"
+           "else if(s&&!(a&&a.navigationType==='traverse'))t=s;sessionStorage.removeItem('plc-vt')}catch(x){}"
+           "e.viewTransition.types.add(t)})})();")
+
 CUR = ' aria-current="true"'
+
+
+def brand(lang, page):
+    back = ' data-vt="back"' if page != "home" else ""
+    if LOGO:
+        asset = "" if lang == "en" else "../"
+        inner = f'<img class="logo-img" src="{asset}assets/{LOGO.name}" alt="Plug In Laptop Care">'
+    else:
+        inner = f'<span class="logo">{icon("plug")}</span><span>Plug In <em>Laptop Care</em></span>'
+    return f'<a class="brand" href="{href(lang, lang, "home")}" data-pf{back}>{inner}</a>'
 
 
 def header(lang, page):
@@ -257,20 +278,21 @@ def header(lang, page):
     n = t["nav2"]
     home_a = "" if page == "home" else href(lang, lang, "home")
     langs = "".join(
-        f'<a href="{href(lang, l, page)}" lang="{l}" hreflang="{l}" title="{e(T[l]["lang_name"])}"'
+        f'<a href="{href(lang, l, page)}" lang="{l}" hreflang="{l}" data-pf data-vt="fade" title="{e(T[l]["lang_name"])}"'
         f'{CUR if l == lang else ""}>{LANG_SHORT[l]}</a>' for l in LANGS)
     svc_cur = ' aria-current="page"' if page == "services" else ""
+    back = ' data-pf data-vt="back"' if page != "home" else ""
     return f"""<a class="skip" href="#main">{e(t['skip'])}</a>
 <header class="top"><div class="wrap bar">
-<a class="brand" href="{href(lang, lang, 'home')}"><span class="logo">{icon('plug')}</span><span>Plug In <em>Laptop Care</em></span></a>
+{brand(lang, page)}
 <nav class="menu" id="menu" aria-label="Main">
-<a href="{href(lang, lang, 'services')}"{svc_cur}>{e(n['services'])}</a>
+<a href="{href(lang, lang, 'services')}" data-pf{svc_cur}>{e(n['services'])}</a>
 <a href="#how">{e(n['how'])}</a>
-<a href="{home_a}#reviews">{e(n['reviews'])}</a>
-<a href="{home_a}#visit">{e(n['visit'])}</a>
+<a href="{home_a}#reviews"{back}>{e(n['reviews'])}</a>
+<a href="{home_a}#visit"{back}>{e(n['visit'])}</a>
 </nav>
 <nav class="langs" aria-label="Language">{langs}</nav>
-<button class="mbtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<button class="mbtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
 <a class="btn glow" href="{e(wa_link(t['wa_text']))}" rel="noopener">{icon('whatsapp')}WhatsApp</a>
 </div></header>
 <main id="main">
@@ -361,7 +383,7 @@ def tile(t, key, size):
 
 def sec_bento(lang, layout, more):
     t = T[lang]
-    link = (f'<div class="more"><a class="btn line" href="{href(lang, lang, "services")}">{e(t["all_services"])}{icon("arrow")}</a></div>'
+    link = (f'<div class="more"><a class="btn line" href="{href(lang, lang, "services")}" data-pf>{e(t["all_services"])}{icon("arrow")}</a></div>'
             if more else "")
     return f"""
 <section class="bento-s" id="services"><div class="wrap">
@@ -470,11 +492,11 @@ def sec_final(lang):
 def footer(lang):
     t = T[lang]
     n = t["nav2"]
-    other_langs = "".join(f'<li><a href="{href(lang, l, "home")}" lang="{l}">{e(T[l]["lang_name"])}</a></li>' for l in LANGS)
+    other_langs = "".join(f'<li><a href="{href(lang, l, "home")}" lang="{l}" data-vt="fade">{e(T[l]["lang_name"])}</a></li>' for l in LANGS)
     return f"""</main>
 <footer class="foot"><div class="wrap">
 <div class="foot-g">
-<div><a class="brand" href="{href(lang, lang, 'home')}"><span class="logo">{icon('plug')}</span><span>Plug In <em>Laptop Care</em></span></a>
+<div>{brand(lang, "footer")}
 <p style="margin-top:18px">{e(t['footer_note'])}</p><p>{e(t['address'])}</p></div>
 <div><strong>{e(t['nav']['contact'])}</strong><ul>
 <li><a href="{tel()}">{e(B['phone_display'])}</a></li>
@@ -535,6 +557,8 @@ def main():
     (OUT / "assets").mkdir(parents=True)
     shutil.copy(ROOT / "src" / "style.css", OUT / "assets" / "style.css")
     shutil.copy(ROOT / "src" / "site.js", OUT / "assets" / "site.js")
+    if LOGO:
+        shutil.copy(LOGO, OUT / "assets" / LOGO.name)
     (OUT / "assets" / "favicon.svg").write_text(favicon(), "utf-8")
     for lang in LANGS:
         d = OUT if lang == "en" else OUT / lang

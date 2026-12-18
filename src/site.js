@@ -11,6 +11,23 @@
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  // Page-to-page transitions: remember the direction for the next page
+  var noVT = doc.classList.contains('no-vt');
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href]');
+    if (!a || ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    if (a.target && a.target !== '_self') return;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || (url.pathname === location.pathname && url.hash)) return;
+    try { sessionStorage.setItem('plc-vt', a.getAttribute('data-vt') || 'push'); } catch (x) {}
+    if (noVT && !reduce) {
+      ev.preventDefault();
+      document.body.classList.add('leaving');
+      setTimeout(function () { location.href = a.href; }, 200);
+    }
+  });
+  window.addEventListener('pageshow', function () { document.body.classList.remove('leaving'); });
+
   // Mobile menu
   var mb = document.querySelector('.mbtn');
   if (mb && top) {
@@ -74,7 +91,9 @@
         b.setAttribute('aria-pressed', 'true');
         var svc = data.services[b.getAttribute('data-svc')];
         var msg = data.msg.replace('{p}', b.textContent.trim());
-        box.classList.remove('empty');
+        box.classList.remove('empty', 'swap');
+        void box.offsetWidth;
+        box.classList.add('swap');
         box.innerHTML = '';
         var ib = document.createElement('span'); ib.className = 'ib';
         ib.innerHTML = document.getElementById('icon-' + b.getAttribute('data-svc')).innerHTML;
