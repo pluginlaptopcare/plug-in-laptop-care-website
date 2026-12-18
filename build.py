@@ -23,11 +23,11 @@ FONTS = {
 }
 # Bento layout: (service, size). size: big = 2x2, wide = 2x1, "" = 1x1
 HOME_BENTO = [("motherboard", "big"), ("screen", "wide"), ("ssd", ""), ("refurb", ""),
-              ("keyboard", ""), ("battery", ""), ("cleaning", ""), ("pickup", "")]
+              ("keyboard", ""), ("battery", ""), ("cleaning", ""), ("windows", "")]
 ALL_BENTO = [("motherboard", "big"), ("screen", "wide"), ("ssd", ""), ("refurb", ""),
              ("diagnosis", ""), ("keyboard", ""), ("battery", ""), ("windows", ""),
-             ("antivirus", ""), ("cleaning", ""), ("desktop", ""), ("pickup", "")]
-MARQUEE = ["motherboard", "ssd", "screen", "keyboard", "battery", "windows", "antivirus", "cleaning", "refurb", "pickup"]
+             ("antivirus", ""), ("cleaning", ""), ("desktop", "wide")]
+MARQUEE = ["motherboard", "ssd", "screen", "keyboard", "battery", "windows", "antivirus", "cleaning", "desktop", "refurb"]
 HOURS_ROW_DAYS = ["Mo Tu Th Fr Sa Su", "We"]  # which days each row in "hours_rows" covers
 PAGES = {"home": "", "services": "services.html"}
 # Put the shop logo in src/ as logo.svg, logo.png, logo.webp or logo.jpg and it is used automatically.
@@ -62,7 +62,7 @@ ICON_PATHS = {
     "google": '<path d="M20 12.2c0-.6 0-1.1-.1-1.7H12v3.3h4.5a3.9 3.9 0 0 1-1.7 2.5v2h2.7c1.6-1.5 2.5-3.6 2.5-6.1z"/><path d="M12 20.5c2.3 0 4.2-.8 5.5-2.1l-2.7-2.1c-.8.5-1.7.8-2.8.8a4.9 4.9 0 0 1-4.6-3.4H4.6v2.1A8.5 8.5 0 0 0 12 20.5z"/><path d="M7.4 13.7a5 5 0 0 1 0-3.4V8.2H4.6a8.5 8.5 0 0 0 0 7.6z"/><path d="M12 6.9c1.3 0 2.4.4 3.3 1.3l2.4-2.4A8.5 8.5 0 0 0 4.6 8.2l2.8 2.1A4.9 4.9 0 0 1 12 6.9z"/>',
     "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
 }
-HL_ICONS = ["motherboard", "pickup", "refurb", "clock"]
+HL_ICONS = ["motherboard", "diagnosis", "refurb", "clock"]
 
 
 def icon(name):
@@ -336,7 +336,7 @@ def sec_hero(lang):
 {hero_art()}
 <div class="chipcard c1"><i>{icon('star')}</i><span><strong>4.9 ★</strong>{e(f['rating'])}</span></div>
 <div class="chipcard c2"><i>{icon('antivirus')}</i><span><strong>{e(f['warranty'])}</strong>{e(f['warranty_s'])}</span></div>
-<div class="chipcard c3"><i>{icon('pickup')}</i><span><strong>{e(f['pickup'])}</strong>{e(f['pickup_s'])}</span></div>
+<div class="chipcard c3"><i>{icon('clock')}</i><span><strong>{e(f['open'])}</strong>{e(f['open_s'])}</span></div>
 </div>
 </div>
 <div class="marquee" aria-hidden="true"><div class="track">{track}{track}</div></div>

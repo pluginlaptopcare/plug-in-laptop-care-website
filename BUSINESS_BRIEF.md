@@ -18,8 +18,9 @@ Source: the owner's "Plug In Laptop Care – Google Business Profile audit" doc.
 - Instagram: @plc_vadodara. Facebook: "Refurbished Laptop Plug In Laptop Care"
 - Hours: Mon, Tue, Thu, Fri, Sat, Sun 10 AM–1:30 PM and 5–7 PM; Wednesday 10 AM–1:30 PM and 4:30–7 PM
 - Google category: Computer repair service. Rating 4.9★ from 130 Google reviews.
-- Services: chip-level laptop and motherboard repair, SSD upgrades, antivirus solutions, keyboard and display replacement, battery repair, cleaning and servicing, free pick-up and drop within 2 km, second-hand and refurbished laptops with a 6-month warranty.
+- Services: chip-level laptop and motherboard repair, SSD upgrades, antivirus solutions, keyboard and display replacement, battery repair, cleaning and servicing, second-hand and refurbished laptops with a 6-month warranty.
 - Attributes: online appointments yes, onsite service no, repair services yes, NFC mobile payments yes.
+- Correction from the owner (18 December 2026): free pick-up and drop is NOT offered. Do not mention it anywhere. (The Google profile description listed it; the owner should remove it there too.)
 - Other listings (Justdial, magicpin) show the wrong area or hours and should be corrected.
 
 ## Website decisions (agreed 17 December 2026)
