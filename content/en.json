@@ -11,7 +11,7 @@
   "home_title": "Laptop Repair in Vadodara | Chip-Level Motherboard Repair | Plug In Laptop Care",
   "home_desc": "Chip-level laptop and motherboard repair, SSD upgrades, screen, keyboard and battery repair, and refurbished laptops with a 6-month warranty. New Sama Road, Vadodara. Call +91 90990 07532.",
   "services_title": "Laptop & Desktop Repair Services in Vadodara | Plug In Laptop Care",
-  "services_desc": "Motherboard repair, screen and keyboard replacement, SSD upgrade, battery repair, Windows installation, cleaning and refurbished laptops. Free pick-up and drop within 2 km. New Sama Road, Vadodara.",
+  "services_desc": "Motherboard repair, screen and keyboard replacement, SSD upgrade, battery repair, Windows installation, cleaning and refurbished laptops. New Sama Road, Vadodara.",
   "hero_h1": "Chip-level laptop repair in Vadodara",
   "hero_p": "We find the exact faulty part on the motherboard and repair it, so your laptop lasts longer. Screen, keyboard, battery, SSD upgrades and refurbished laptops too.",
   "call": "Call now",
@@ -24,8 +24,8 @@
       "d": "The faulty component is repaired, not just swapped."
     },
     {
-      "t": "Free pick-up & drop",
-      "d": "Within 2 km of the shop."
+      "t": "Fault explained first",
+      "d": "You hear what's wrong before the repair."
     },
     {
       "t": "Refurbished laptops",
@@ -69,7 +69,7 @@
   "directions": "Get directions",
   "map_title": "Map showing Plug In Laptop Care, New Sama Road, Vadodara",
   "svc_h1": "Laptop and desktop repair services",
-  "svc_intro": "Bring your laptop or desktop to our shop on New Sama Road, or ask for free pick-up and drop within 2 km. Send your laptop model and the problem on WhatsApp.",
+  "svc_intro": "Bring your laptop or desktop to our shop on New Sama Road. Send your laptop model and the problem on WhatsApp.",
   "services": {
     "motherboard": {
       "t": "Chip-level motherboard repair",
@@ -114,18 +114,14 @@
     "refurb": {
       "t": "Refurbished laptops",
       "d": "Second-hand and refurbished laptops at fair prices, with a 6-month warranty."
-    },
-    "pickup": {
-      "t": "Free pick-up and drop",
-      "d": "Free pick-up and drop within 2 km of the shop."
     }
   },
   "steps_h2": "How it works",
   "steps": [
-    "Bring your laptop, or book a free pick-up (within 2 km).",
+    "Bring your laptop to the shop, or message us on WhatsApp first.",
     "We check it and explain the problem.",
     "We repair it.",
-    "Collect it, or have it dropped back."
+    "Collect your laptop, ready to use."
   ],
   "cta_h2": "Laptop problem? Send us a message.",
   "cta_p": "Send your laptop model and the problem on WhatsApp, or give us a call.",
@@ -146,8 +142,8 @@
     "rating": "Google rating",
     "warranty": "6-month warranty",
     "warranty_s": "on refurbished laptops",
-    "pickup": "Free pick-up & drop",
-    "pickup_s": "within 2 km"
+    "open": "Open 7 days",
+    "open_s": "Morning & evening"
   },
   "stats": [
     [
@@ -164,11 +160,6 @@
       "6",
       "",
       "months' warranty on refurbished laptops"
-    ],
-    [
-      "2",
-      " km",
-      "free pick-up & drop radius"
     ],
     [
       "7",

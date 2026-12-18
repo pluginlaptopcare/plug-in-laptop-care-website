@@ -110,7 +110,7 @@ html[lang=gu] .hero h1,html[lang=hi] .hero h1{font-size:clamp(42px,6.4vw,84px);l
 
 /* ---------- Stats ---------- */
 .stats{padding:0;background:var(--white)}
-.stat-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.stat-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
 .stat{padding:48px 22px 44px;border-left:1px solid var(--line)}
 .stat:first-child{border-left:0;padding-left:0}
 .num{font:800 clamp(44px,5vw,68px)/1 var(--display);letter-spacing:-.04em;background:linear-gradient(120deg,#1d4ed8,#0891b2);-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-bottom:10px;white-space:nowrap}
@@ -270,9 +270,6 @@ html[lang=gu] .phero h1,html[lang=hi] .phero h1{letter-spacing:0;line-height:1.1
   .menu a{min-height:52px;font-size:17px;padding:0 18px;border-radius:14px}
   .top.open .menu{display:flex}
   .top.open{background:rgba(5,10,26,.9)}
-  .stat-g{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .stat:nth-child(4){border-left:0;padding-left:0}
-  .stat:nth-child(n+4){border-top:1px solid var(--line)}
 }
 @media (max-width:900px){
   section{padding:84px 0}
@@ -304,7 +301,6 @@ html[lang=gu] .phero h1,html[lang=hi] .phero h1{letter-spacing:0;line-height:1.1
   .stat{padding:30px 14px 28px;border-left:1px solid var(--line)!important;border-top:1px solid var(--line)}
   .stat:nth-child(odd){border-left:0!important;padding-left:0}
   .stat:nth-child(-n+2){border-top:0}
-  .stat:last-child{grid-column:span 2;border-left:0!important;padding-left:0}
   .vs{grid-template-columns:minmax(0,1fr)}
   .bento{grid-template-columns:minmax(0,1fr)}
   .tile.big,.tile.wide{grid-column:auto}
