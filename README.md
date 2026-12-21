@@ -18,15 +18,29 @@ It's a fast static site with Home and Services pages in English, Gujarati and Hi
 
 The opening hours appear in two places. `business.json` is used for Google's business data and the "Open now" badge. Each language file holds the hours text shown on the page. If the hours change, update both.
 
-## Publishing (GitHub Pages, free)
+## Publishing (GitHub Pages, free) at www.pluginlaptopcare.in
 
-Nothing is published yet. When the owner approves:
+The live site is built from branch `main`, folder `/docs`. `site_url` in `content/business.json` is
+`https://www.pluginlaptopcare.in/`; the build writes `docs/CNAME`, `sitemap.xml`, canonical and language links from it.
 
-1. On GitHub, go to **Settings → Pages**. Choose **Deploy from a branch**, then branch `main` and folder `/docs`, and save.
-2. The site appears at `https://<github-user>.github.io/plug-in-laptop-care-website/` after a minute or two.
-3. **Own domain (later):** buy the domain, then add it in **Settings → Pages → Custom domain** and set the DNS records GitHub shows. Put the final address in `site_url` in `content/business.json` and rebuild. That adds the canonical links, language links and `sitemap.xml` for Google.
-4. Add the website address to the Google Business Profile.
+1. GitHub → repository **Settings → Pages** → Source **Deploy from a branch** → branch `main`, folder `/docs` → **Save**.
+2. In the same page, **Custom domain**: `www.pluginlaptopcare.in` → **Save** (the CNAME file already holds it).
+3. GoDaddy → **My Products → pluginlaptopcare.in → DNS → DNS Records** (GitHub's official addresses):
 
+   | Type  | Name | Value                      |
+   |-------|------|----------------------------|
+   | A     | @    | 185.199.108.153            |
+   | A     | @    | 185.199.109.153            |
+   | A     | @    | 185.199.110.153            |
+   | A     | @    | 185.199.111.153            |
+   | CNAME | www  | pluginlaptopcare.github.io |
+
+   Delete GoDaddy's own `A @` record (often shown as "Parked") and any old `CNAME www` first.
+   Do not touch MX/TXT records used for email.
+4. When GitHub shows the DNS check as successful, tick **Enforce HTTPS** (the certificate can take up to an hour).
+5. Afterwards: add the website to the Google Business Profile, add the site to Google Search Console and submit
+   `https://www.pluginlaptopcare.in/sitemap.xml`, and add `https://www.pluginlaptopcare.in/*` to the Maps API key's
+   website restrictions.
 ## Live Google reviews (automatic)
 
 The Reviews section shows the live Google rating, review count and the latest 5 reviews (Google chooses which 5).
@@ -57,7 +71,7 @@ After adding the Place ID, run `pip install qrcode` and `python3 tools/make_revi
 - [ ] Owner reviews the Gujarati and Hindi wording.
 - [ ] Check the map pin points at the shop.
 - [ ] Replace the drawn hero picture and icons with real photos when they're ready, and add the real logo.
-- [ ] Choose the domain and set `site_url`.
+- [x] Domain chosen: `www.pluginlaptopcare.in` (`site_url` set).
 - [ ] Add the Google API key and Place ID for live reviews (see above).
 
 See `BUSINESS_BRIEF.md` for verified business details and `AGENTS.md` for project rules.

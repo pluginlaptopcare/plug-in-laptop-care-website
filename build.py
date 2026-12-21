@@ -224,6 +224,8 @@ def json_ld(lang):
     }
     if B["site_url"]:
         data["url"] = absolute(lang, "home")
+        if LOGO:
+            data["image"] = B["site_url"].rstrip("/") + "/assets/" + LOGO.name
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
 
@@ -615,6 +617,10 @@ def main():
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + urls + "</urlset>\n", "utf-8")
         robots += f"Sitemap: {B['site_url'].rstrip('/')}/sitemap.xml\n"
+        # GitHub Pages reads the custom domain from this file
+        host = urllib.parse.urlparse(B["site_url"]).hostname
+        if host and not host.endswith("github.io"):
+            (OUT / "CNAME").write_text(host + "\n", "utf-8")
     (OUT / "robots.txt").write_text(robots, "utf-8")
     print(f"Built {len(LANGS) * len(PAGES)} pages into {OUT}")
 
