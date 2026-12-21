@@ -298,7 +298,7 @@ def header(lang, page):
 {brand(lang, page)}
 <nav class="menu" id="menu" aria-label="Main">
 <a href="{href(lang, lang, 'services')}" data-pf{svc_cur}>{e(n['services'])}</a>
-{f'<a class="cat" href="{e(B["catalog_url"])}" rel="noopener" target="_blank">{icon("refurb")}{e(t["nav_cat"])}</a>' if B.get("catalog_url") else ""}
+{f'<a href="{e(B["catalog_url"])}" rel="noopener" target="_blank">{e(t["nav_cat"])}</a>' if B.get("catalog_url") else ""}
 <a href="#how">{e(n['how'])}</a>
 <a href="{home_a}#reviews"{back}>{e(n['reviews'])}</a>
 <a href="{home_a}#visit"{back}>{e(n['visit'])}</a>
