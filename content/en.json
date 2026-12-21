@@ -9,7 +9,7 @@
     "contact": "Contact"
   },
   "home_title": "Laptop Repair in Vadodara | Chip-Level Motherboard Repair | Plug In Laptop Care",
-  "home_desc": "Chip-level laptop and motherboard repair, SSD upgrades, screen, keyboard and battery repair, and refurbished laptops with a 6-month warranty. New Sama Road, Vadodara. Call +91 90990 07532.",
+  "home_desc": "Chip-level laptop and motherboard repair, SSD upgrades, screen, keyboard and battery repair, and refurbished laptops with a 3-month warranty and 1 free service. New Sama Road, Vadodara. Call +91 90990 07532.",
   "services_title": "Laptop & Desktop Repair Services in Vadodara | Plug In Laptop Care",
   "services_desc": "Motherboard repair, screen and keyboard replacement, SSD upgrade, battery repair, Windows installation, cleaning and refurbished laptops. New Sama Road, Vadodara.",
   "hero_h1": "Chip-level laptop repair in Vadodara",
@@ -29,7 +29,7 @@
     },
     {
       "t": "Refurbished laptops",
-      "d": "Fair prices with a 6-month warranty."
+      "d": "Fair prices, 3-month warranty and 1 free service."
     },
     {
       "t": "Open 7 days",
@@ -113,7 +113,7 @@
     },
     "refurb": {
       "t": "Refurbished laptops",
-      "d": "Second-hand and refurbished laptops at fair prices, with a 6-month warranty."
+      "d": "Second-hand and refurbished laptops at fair prices, with a 3-month warranty and 1 free service."
     }
   },
   "steps_h2": "How it works",
@@ -140,8 +140,8 @@
   "hero_h1b": "Repair it.",
   "float": {
     "rating": "Google rating",
-    "warranty": "6-month warranty",
-    "warranty_s": "on refurbished laptops",
+    "warranty": "3-month warranty",
+    "warranty_s": "+ 1 free service on refurbished laptops",
     "open": "Open 7 days",
     "open_s": "Morning & evening"
   },
@@ -157,9 +157,9 @@
       "Google reviews"
     ],
     [
-      "6",
+      "3",
       "",
-      "months' warranty on refurbished laptops"
+      "months' warranty + 1 free service on refurbished laptops"
     ],
     [
       "7",
@@ -233,7 +233,7 @@
   "how_kicker": "How it works",
   "rev_kicker": "Reviews",
   "refurb_kicker": "Refurbished laptops",
-  "refurb_h2": "Pre-owned laptops, with a 6-month warranty.",
+  "refurb_h2": "Pre-owned laptops, with a 3-month warranty and 1 free service.",
   "refurb_p": "Second-hand and refurbished laptops at fair prices. Ask on WhatsApp for what's in stock today.",
   "refurb_btn": "Ask what's in stock",
   "refurb_cat": "View refurbished laptop catalog",
