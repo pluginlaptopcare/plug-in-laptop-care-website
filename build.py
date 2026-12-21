@@ -298,6 +298,7 @@ def header(lang, page):
 {brand(lang, page)}
 <nav class="menu" id="menu" aria-label="Main">
 <a href="{href(lang, lang, 'services')}" data-pf{svc_cur}>{e(n['services'])}</a>
+{f'<a class="cat" href="{e(B["catalog_url"])}" rel="noopener" target="_blank">{icon("refurb")}{e(t["nav_cat"])}</a>' if B.get("catalog_url") else ""}
 <a href="#how">{e(n['how'])}</a>
 <a href="{home_a}#reviews"{back}>{e(n['reviews'])}</a>
 <a href="{home_a}#visit"{back}>{e(n['visit'])}</a>
@@ -336,6 +337,7 @@ def sec_hero(lang):
     return f"""
 <section class="hero"><div class="wrap hero-g">
 <div>
+{f'<a class="catpill rv" href="{e(B["catalog_url"])}" rel="noopener" target="_blank"><span>{e(t["hero_cat_a"])}</span><b>{e(t["hero_cat_b"])}{icon("arrow")}</b></a>' if B.get("catalog_url") else ""}
 <p class="eyebrow rv"><b>{icon('motherboard')}</b>{e(t['hero_eyebrow'])}</p>
 <h1 class="rv d1"><span>{e(t['hero_h1a'])}</span><span class="grad">{e(t['hero_h1b'])}</span></h1>
 <p class="lede rv d2">{e(t['hero_p'])}</p>
@@ -571,7 +573,7 @@ def services(lang):
 </div></section>
 """
     return (head(lang, "services") + header(lang, "services") + hero + sec_bento(lang, ALL_BENTO, False)
-            + sec_picker(lang) + sec_why(lang) + sec_steps(lang) + sec_final(lang) + footer(lang))
+            + sec_picker(lang) + sec_why(lang) + sec_steps(lang) + sec_refurb(lang) + sec_final(lang) + footer(lang))
 
 
 def icons(asset):
