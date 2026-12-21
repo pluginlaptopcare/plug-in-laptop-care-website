@@ -257,7 +257,6 @@ def head(lang, page):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{FONTS[lang]}&display=swap">
 <link rel="stylesheet" href="{asset}assets/style.css">
 <script>{HEAD_JS}</script>
-<script type="speculationrules">{{"prerender":[{{"where":{{"selector_matches":"a[data-pf]"}},"eagerness":"moderate"}}]}}</script>
 {ld}</head>
 <body>
 """
@@ -269,7 +268,7 @@ HEAD_JS = ("(function(){var d=document.documentElement;d.classList.add('js');"
            "try{var a=navigation.activation,s=sessionStorage.getItem('plc-vt');"
            "if(a&&a.navigationType==='traverse'&&a.from&&a.entry&&a.entry.index<a.from.index)t='back';"
            "else if(s&&!(a&&a.navigationType==='traverse'))t=s;sessionStorage.removeItem('plc-vt')}catch(x){}"
-           "e.viewTransition.types.add(t)})})();")
+           "d.classList.add('vt-'+t);e.viewTransition.finished.finally(function(){d.classList.remove('vt-'+t)})})})();")
 
 CUR = ' aria-current="true"'
 
@@ -468,13 +467,21 @@ def sec_reviews(lang):
 """
 
 
+def catalog_btn(lang):
+    # Shown only when the owner's refurbished-laptop catalog link is set in content/business.json
+    if not B.get("catalog_url"):
+        return ""
+    return (f'<a class="btn" href="{e(B["catalog_url"])}" rel="noopener" target="_blank">'
+            f'{icon("refurb")}{e(T[lang]["refurb_cat"])}</a>')
+
+
 def sec_refurb(lang):
     t = T[lang]
     return f"""
 <section class="refurb"><div class="wrap">
 <div class="ref-card rv">
 <div><p class="kicker">{e(t['refurb_kicker'])}</p><h2>{e(t['refurb_h2'])}</h2><p>{e(t['refurb_p'])}</p>
-<div class="btns"><a class="btn" href="{e(wa_link(t['refurb_wa']))}" rel="noopener">{icon('whatsapp')}{e(t['refurb_btn'])}</a></div></div>
+<div class="btns">{catalog_btn(lang)}<a class="btn{' line' if B.get('catalog_url') else ''}" href="{e(wa_link(t['refurb_wa']))}" rel="noopener">{icon('whatsapp')}{e(t['refurb_btn'])}</a></div></div>
 {SHIELD_ART}
 </div>
 </div></section>
@@ -527,6 +534,7 @@ def footer(lang):
 <div><strong>{e(n['services'])}</strong><ul>
 <li><a href="{href(lang, lang, 'home')}">{e(t['nav']['home'])}</a></li>
 <li><a href="{href(lang, lang, 'services')}">{e(t['all_services'])}</a></li>
+{f'<li><a href="{e(B["catalog_url"])}" rel="noopener" target="_blank">{e(t["refurb_cat_short"])}</a></li>' if B.get("catalog_url") else ""}
 {other_langs}
 </ul></div>
 <div><strong>{e(n['reviews'])}</strong><ul>

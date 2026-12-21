@@ -279,27 +279,36 @@ html[lang=gu] .phero h1,html[lang=hi] .phero h1{letter-spacing:0;line-height:1.1
 .copy{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid #121b36;padding-top:22px}
 
 /* ---------- Page transitions (iOS style) ---------- */
+/* Same-window page swaps (site.js) and normal page loads both use these. */
 @view-transition{navigation:auto}
 .top{view-transition-name:topbar}
 .mbar{view-transition-name:actionbar}
-::view-transition-group(root){animation-duration:.6s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.6s;animation-timing-function:cubic-bezier(.32,.72,0,1);animation-fill-mode:both;mix-blend-mode:normal}
+:root{--ios:cubic-bezier(.32,.72,0,1)}
+::view-transition-group(*){animation-duration:.5s;animation-timing-function:var(--ios)}
+::view-transition-group(topbar),::view-transition-group(actionbar){animation:none}
+::view-transition-old(topbar),::view-transition-old(actionbar){animation:.2s linear both vt-fade-out}
+::view-transition-new(topbar),::view-transition-new(actionbar){animation:.2s linear both vt-fade-in}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.5s;animation-timing-function:var(--ios);animation-fill-mode:both;mix-blend-mode:normal;will-change:transform}
 ::view-transition-old(root){animation-name:vt-push-out}
-::view-transition-new(root){animation-name:vt-push-in;box-shadow:-30px 0 60px rgba(0,0,0,.35)}
-@keyframes vt-push-out{to{transform:translateX(-30%);filter:brightness(.7)}}
-@keyframes vt-push-in{from{transform:translateX(100%)}}
-html:active-view-transition-type(back)::view-transition-old(root){animation-name:vt-pop-out;z-index:2;box-shadow:-30px 0 60px rgba(0,0,0,.35)}
-html:active-view-transition-type(back)::view-transition-new(root){animation-name:vt-pop-in;z-index:1;box-shadow:none}
-@keyframes vt-pop-out{to{transform:translateX(100%)}}
-@keyframes vt-pop-in{from{transform:translateX(-30%);filter:brightness(.7)}}
-html:active-view-transition-type(fade)::view-transition-old(root){animation:.4s var(--ease) both vt-fade-out}
-html:active-view-transition-type(fade)::view-transition-new(root){animation:.5s var(--ease) both vt-fade-in;box-shadow:none}
-@keyframes vt-fade-out{to{opacity:0;transform:scale(.985)}}
-@keyframes vt-fade-in{from{opacity:0;transform:scale(1.015)}}
-/* Fallback for browsers without view transitions */
-.no-vt body{animation:enter .55s var(--ease) both}
-.no-vt body.leaving{opacity:0;transform:translateX(-24px);transition:opacity .2s ease,transform .25s var(--ease)}
-@keyframes enter{from{opacity:0;transform:translateX(24px)}}
+::view-transition-new(root){animation-name:vt-push-in;box-shadow:-24px 0 48px rgba(0,0,0,.28)}
+@keyframes vt-push-out{to{transform:translate3d(-28%,0,0);opacity:.55}}
+@keyframes vt-push-in{from{transform:translate3d(100%,0,0)}}
+html.vt-back::view-transition-old(root){animation-name:vt-pop-out;z-index:2;box-shadow:-24px 0 48px rgba(0,0,0,.28)}
+html.vt-back::view-transition-new(root){animation-name:vt-pop-in;z-index:1;box-shadow:none}
+@keyframes vt-pop-out{to{transform:translate3d(100%,0,0)}}
+@keyframes vt-pop-in{from{transform:translate3d(-28%,0,0);opacity:.55}}
+html.vt-fade::view-transition-old(root){animation:.3s ease both vt-fade-out}
+html.vt-fade::view-transition-new(root){animation:.4s var(--ios) both vt-fade-in;box-shadow:none}
+html.vt-fade::view-transition-old(topbar),html.vt-fade::view-transition-new(topbar){animation-duration:.3s}
+@keyframes vt-fade-out{to{opacity:0}}
+@keyframes vt-fade-in{from{opacity:0}}
+/* Fallback for browsers without view transitions: the new page glides in */
+body.enter-push>:not(.top):not(.mbar){animation:enter-push .5s var(--ios) both}
+body.enter-back>:not(.top):not(.mbar){animation:enter-back .5s var(--ios) both}
+body.enter-fade>:not(.top):not(.mbar){animation:vt-fade-in .4s ease both}
+@keyframes enter-push{from{opacity:0;transform:translate3d(40px,0,0)}}
+@keyframes enter-back{from{opacity:0;transform:translate3d(-40px,0,0)}}
+.no-vt body{animation:vt-fade-in .4s ease both}
 
 /* Mobile action bar */
 .mbar{display:none}

@@ -3,43 +3,162 @@
   var doc = document.documentElement;
   doc.classList.add('js');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var lang = doc.lang || 'en';
 
   // Header turns solid after scrolling
-  var top = document.querySelector('.top');
-  var onScroll = function () { if (top) top.classList.toggle('solid', window.scrollY > 24); };
-  onScroll();
+  var onScroll = function () {
+    var top = document.querySelector('.top');
+    if (top) top.classList.toggle('solid', window.scrollY > 24);
+  };
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  // Page-to-page transitions: remember the direction for the next page
-  var noVT = doc.classList.contains('no-vt');
+  // Mobile menu (delegated, so it keeps working after a page swap)
   document.addEventListener('click', function (ev) {
-    var a = ev.target.closest && ev.target.closest('a[href]');
-    if (!a || ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-    if (a.target && a.target !== '_self') return;
-    var url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || (url.pathname === location.pathname && url.hash)) return;
-    try { sessionStorage.setItem('plc-vt', a.getAttribute('data-vt') || 'push'); } catch (x) {}
-    if (noVT && !reduce) {
-      ev.preventDefault();
-      document.body.classList.add('leaving');
-      setTimeout(function () { location.href = a.href; }, 200);
-    }
-  });
-  window.addEventListener('pageshow', function () { document.body.classList.remove('leaving'); });
-
-  // Mobile menu
-  var mb = document.querySelector('.mbtn');
-  if (mb && top) {
-    mb.addEventListener('click', function () {
+    var top = document.querySelector('.top'), mb = document.querySelector('.mbtn');
+    if (!top || !mb) return;
+    if (ev.target.closest('.mbtn')) {
       var open = top.classList.toggle('open');
       mb.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    top.querySelectorAll('.menu a').forEach(function (a) {
-      a.addEventListener('click', function () { top.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); });
-    });
+    } else if (ev.target.closest('.menu a')) {
+      top.classList.remove('open'); mb.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // ---------- iOS-style page changes in the same window ----------
+  // Internal links are loaded in the background and swapped in with a slide,
+  // instead of a full page reload. Anything unusual falls back to a normal link.
+  var cache = {};
+  var strip = function (u) { return u.split('#')[0]; };
+  var internal = function (a) {
+    if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return null;
+    var url;
+    try { url = new URL(a.href, location.href); } catch (x) { return null; }
+    if (url.origin !== location.origin || !/(\/|\.html)$/.test(url.pathname)) return null;
+    if (url.pathname === location.pathname && url.search === location.search) return null; // same page / #hash
+    return url;
+  };
+  var fetchPage = function (u) {
+    u = strip(u);
+    if (!cache[u]) {
+      cache[u] = fetch(u, { credentials: 'same-origin' }).then(function (r) {
+        if (!r.ok || (r.headers.get('content-type') || '').indexOf('html') < 0) throw new Error('not html');
+        return r.text();
+      });
+      cache[u].catch(function () { delete cache[u]; });
+    }
+    return cache[u];
+  };
+  var canRoute = !!(window.fetch && window.DOMParser && history.pushState && location.protocol !== 'file:');
+  var idx = (history.state && history.state.plc) || 1;
+  var saveScroll = function () {
+    try { history.replaceState({ plc: idx, y: window.scrollY }, ''); } catch (x) {}
+  };
+  if (canRoute) {
+    try {
+      history.scrollRestoration = 'manual';
+      history.replaceState({ plc: idx, y: window.scrollY }, '');
+    } catch (x) { canRoute = false; }
   }
 
+  var apply = function (nd) {
+    document.title = nd.title;
+    doc.lang = nd.documentElement.lang || doc.lang;
+    doc.classList.remove('intro', 'no-vt');
+    var md = document.querySelector('meta[name="description"]'), nmd = nd.querySelector('meta[name="description"]');
+    if (md && nmd) md.setAttribute('content', nmd.getAttribute('content'));
+    // Add any stylesheet the new page needs (e.g. Gujarati / Hindi fonts)
+    var have = {};
+    document.querySelectorAll('link[rel="stylesheet"]').forEach(function (l) { have[l.href] = 1; });
+    nd.querySelectorAll('link[rel="stylesheet"]').forEach(function (l) {
+      var h = new URL(l.getAttribute('href'), location.href).href;
+      if (!have[h]) { var n = document.createElement('link'); n.rel = 'stylesheet'; n.href = h; document.head.appendChild(n); }
+    });
+    document.body.className = nd.body.className;
+    document.body.innerHTML = nd.body.innerHTML;
+  };
+
+  var running = null;
+  var go = function (url, type, pop) {
+    var target = url.href;
+    fetchPage(target).then(function (html) {
+      var nd = new DOMParser().parseFromString(html, 'text/html');
+      var swap = function () {
+        if (!pop) {
+          saveScroll();
+          idx += 1;
+          history.pushState({ plc: idx, y: 0 }, '', target);
+        }
+        apply(nd);
+        var y = 0;
+        if (pop && history.state && typeof history.state.y === 'number') y = history.state.y;
+        else if (url.hash) {
+          var el = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+          if (el) y = el.getBoundingClientRect().top + window.scrollY - 80;
+        }
+        window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+        init();
+        onScroll();
+      };
+      if (running) { try { running.skipTransition(); } catch (x) {} }
+      ['vt-push', 'vt-back', 'vt-fade'].forEach(function (c) { doc.classList.remove(c); });
+      if (document.startViewTransition && !reduce) {
+        doc.classList.add('vt-' + type);
+        var t = document.startViewTransition(swap);
+        running = t;
+        t.finished.finally(function () { if (running === t) { running = null; doc.classList.remove('vt-' + type); } });
+      } else {
+        swap();
+        if (!reduce) {
+          document.body.classList.add('enter-' + type);
+          setTimeout(function () { document.body.classList.remove('enter-' + type); }, 600);
+        }
+      }
+    }).catch(function () {
+      // Network or hosting problem: do a normal page load instead
+      try { sessionStorage.setItem('plc-vt', type); } catch (x) {}
+      location.href = target;
+    });
+  };
+
+  document.addEventListener('click', function (ev) {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var a = ev.target.closest && ev.target.closest('a[href]');
+    var url = internal(a);
+    if (!url) return;
+    var type = a.getAttribute('data-vt') || 'push';
+    if (!canRoute) { try { sessionStorage.setItem('plc-vt', type); } catch (x) {} return; }
+    ev.preventDefault();
+    go(url, type, false);
+  });
+
+  window.addEventListener('popstate', function (ev) {
+    if (!canRoute || !ev.state || !ev.state.plc) { if (canRoute) location.reload(); return; }
+    var type = ev.state.plc < idx ? 'back' : 'push';
+    idx = ev.state.plc;
+    go(new URL(location.href), type, true);
+  });
+
+  // Load pages in the background before they are tapped, so the slide starts instantly
+  var warm = function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href]');
+    var url = canRoute && internal(a);
+    if (url) fetchPage(url.href).catch(function () {});
+  };
+  document.addEventListener('pointerover', warm, { passive: true });
+  document.addEventListener('touchstart', warm, { passive: true });
+  document.addEventListener('focusin', warm);
+  var idle = window.requestIdleCallback || function (f) { setTimeout(f, 1500); };
+  window.addEventListener('load', function () {
+    if (!canRoute) return;
+    idle(function () {
+      document.querySelectorAll('.top a[href]').forEach(function (a) {
+        var url = internal(a);
+        if (url) fetchPage(url.href).catch(function () {});
+      });
+    });
+  });
+
+  function init() {
+  var lang = doc.lang || 'en';
   // Reveal on scroll + counters + steps line
   var count = function (el) {
     var end = parseFloat(el.getAttribute('data-count'));
@@ -205,4 +324,7 @@
       if (row) row.classList.add('today');
     } catch (e) { /* optional */ }
   }
+  }
+  init();
+  onScroll();
 })();
