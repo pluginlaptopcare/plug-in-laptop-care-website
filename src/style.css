@@ -37,11 +37,12 @@ section{padding:110px 0;position:relative}
 .bar{display:flex;align-items:center;gap:8px 22px;min-height:76px}
 .brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;font:800 19px/1 var(--display);letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
 .brand em{font-style:normal;color:var(--sky)}
+.brand>span{text-transform:uppercase;letter-spacing:.01em}
 .logo-img{height:46px;width:46px;display:block;flex:none;filter:drop-shadow(0 0 10px rgba(34,211,238,.35)) drop-shadow(0 0 1px rgba(255,255,255,.4));transition:transform .5s var(--spring)}
 .brand:hover .logo-img{transform:rotate(-6deg) scale(1.06)}
 .logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#2563eb,#06b6d4);box-shadow:0 6px 24px -6px rgba(34,211,238,.7)}
 .menu{display:flex;gap:2px}
-.menu a,.langs a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;color:rgba(255,255,255,.78);text-decoration:none;font-weight:600;font-size:15px;transition:color .2s,background .2s}
+.menu a,.langs a{white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:99px;color:rgba(255,255,255,.78);text-decoration:none;font-weight:600;font-size:15px;transition:color .2s,background .2s}
 .menu a:hover,.menu a[aria-current]{color:#fff;background:rgba(255,255,255,.08)}
 .langs{display:flex;gap:2px;padding:3px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
 .langs a{min-height:36px;padding:0 11px;font-size:14px}
@@ -278,7 +279,6 @@ html[lang=gu] .phero h1,html[lang=hi] .phero h1{letter-spacing:0;line-height:1.1
 .wordmark{font:800 clamp(28px,8vw,112px)/.95 var(--display);letter-spacing:-.06em;margin:70px 0 20px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;user-select:none}
 .copy{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid #121b36;padding-top:22px}
 
-@media (max-width:640px){
 /* ---------- Page transitions (iOS style) ---------- */
 /* Same-window page swaps (site.js) and normal page loads both use these. */
 @view-transition{navigation:auto}
@@ -323,7 +323,7 @@ body.enter-fade>:not(.top):not(.mbar){animation:vt-fade-in .4s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(32px) scale(.985)}}
 .js .rv.d1{transition-delay:.08s}.js .rv.d2{transition-delay:.16s}.js .rv.d3{transition-delay:.24s}
 
-@media (max-width:1060px){
+@media (max-width:1240px){
   .mbtn{display:grid;order:3}
   .menu{display:flex;visibility:hidden;opacity:0;transform:translateY(-10px) scale(.97);transform-origin:top right;transition:opacity .28s var(--ease),transform .45s var(--ease),visibility 0s .45s;position:absolute;left:12px;right:12px;top:100%;flex-direction:column;padding:10px;border-radius:20px;background:rgba(8,15,38,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 30px 60px -20px rgba(0,0,0,.7)}
   .menu a{min-height:52px;font-size:17px;padding:0 18px;border-radius:14px}
