@@ -8,6 +8,21 @@
   var onScroll = function () {
     var top = document.querySelector('.top');
     if (top) top.classList.toggle('solid', window.scrollY > 24);
+    spy();
+  };
+  // Highlight the menu item for the section on screen (or the current page)
+  var spy = function () {
+    var line = window.innerHeight * 0.4, on = null, page = null;
+    document.querySelectorAll('.menu a').forEach(function (a) {
+      if (a.hasAttribute('aria-current')) page = a;
+      var h = a.getAttribute('href') || '';
+      var sec = h.charAt(0) === '#' && h.length > 1 && document.getElementById(h.slice(1));
+      if (!sec) return;
+      var r = sec.getBoundingClientRect();
+      if (r.top <= line && r.bottom > line) on = a;
+    });
+    on = on || page;
+    document.querySelectorAll('.menu a').forEach(function (a) { a.classList.toggle('on', a === on); });
   };
   window.addEventListener('scroll', onScroll, { passive: true });
 
@@ -27,13 +42,16 @@
   // Internal links are loaded in the background and swapped in with a slide,
   // instead of a full page reload. Anything unusual falls back to a normal link.
   var cache = {};
+  var pageKey = function (u) { return u.pathname + u.search; };
+  var shown = pageKey(location);   // the page that is on screen now
   var strip = function (u) { return u.split('#')[0]; };
   var internal = function (a) {
     if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return null;
     var url;
-    try { url = new URL(a.href, location.href); } catch (x) { return null; }
+    // Links belong to the page on screen; during Back the address bar is already one step ahead
+    try { url = new URL(a.getAttribute('href'), location.origin + shown); } catch (x) { return null; }
     if (url.origin !== location.origin || !/(\/|\.html)$/.test(url.pathname)) return null;
-    if (url.pathname === location.pathname && url.search === location.search) return null; // same page / #hash
+    if (pageKey(url) === shown && pageKey(location) === shown) return null; // same page / #hash
     return url;
   };
   var fetchPage = function (u) {
@@ -49,15 +67,50 @@
   };
   var canRoute = !!(window.fetch && window.DOMParser && history.pushState && location.protocol !== 'file:');
   var idx = (history.state && history.state.plc) || 1;
+  var busy = false, saveTimer = null;
   var saveScroll = function () {
+    clearTimeout(saveTimer);
     try { history.replaceState({ plc: idx, y: window.scrollY }, ''); } catch (x) {}
   };
   if (canRoute) {
     try {
       history.scrollRestoration = 'manual';
+      var st = history.state;
+      if (st && typeof st.y === 'number' && st.y > 0) window.scrollTo({ top: st.y, left: 0, behavior: 'instant' });
+      else if (st && location.hash.length > 1) {
+        var hashEl = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (hashEl) hashEl.scrollIntoView({ behavior: 'instant' });
+      }
       history.replaceState({ plc: idx, y: window.scrollY }, '');
+      window.addEventListener('scroll', function () {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(function () { if (!busy) saveScroll(); }, 200);
+      }, { passive: true });
     } catch (x) { canRoute = false; }
   }
+
+  // Gujarati / Hindi fonts are loaded before the page is shown, so the text does not jump
+  var addSheets = function (nd, base) {
+    var have = {}, waits = [];
+    document.querySelectorAll('link[rel="stylesheet"]').forEach(function (l) { have[l.href] = 1; });
+    nd.querySelectorAll('link[rel="stylesheet"]').forEach(function (l) {
+      var h = new URL(l.getAttribute('href'), base).href;
+      if (have[h]) return;
+      var n = document.createElement('link'); n.rel = 'stylesheet'; n.href = h;
+      waits.push(new Promise(function (ok) { n.onload = n.onerror = ok; }));
+      document.head.appendChild(n);
+    });
+    return Promise.all(waits);
+  };
+  var FONT = { gu: ['Noto Sans Gujarati', '\u0a97'], hi: ['Noto Sans Devanagari', '\u0939'] };
+  var ready = function (nd, base) {
+    var f = FONT[nd.documentElement.lang];
+    var work = addSheets(nd, base).then(function () {
+      if (!f || !document.fonts || !document.fonts.load) return;
+      return Promise.all(['400', '600', '800'].map(function (w) { return document.fonts.load(w + ' 16px "' + f[0] + '"', f[1]); }));
+    }).catch(function () {});
+    return Promise.race([work, new Promise(function (ok) { setTimeout(ok, 700); })]);
+  };
 
   var apply = function (nd) {
     document.title = nd.title;
@@ -65,28 +118,42 @@
     doc.classList.remove('intro', 'no-vt');
     var md = document.querySelector('meta[name="description"]'), nmd = nd.querySelector('meta[name="description"]');
     if (md && nmd) md.setAttribute('content', nmd.getAttribute('content'));
-    // Add any stylesheet the new page needs (e.g. Gujarati / Hindi fonts)
-    var have = {};
-    document.querySelectorAll('link[rel="stylesheet"]').forEach(function (l) { have[l.href] = 1; });
-    nd.querySelectorAll('link[rel="stylesheet"]').forEach(function (l) {
-      var h = new URL(l.getAttribute('href'), location.href).href;
-      if (!have[h]) { var n = document.createElement('link'); n.rel = 'stylesheet'; n.href = h; document.head.appendChild(n); }
-    });
+    // Keep the logo that is already on screen, so it does not blink
+    var logos = document.querySelectorAll('.logo-img');
     document.body.className = nd.body.className;
     document.body.innerHTML = nd.body.innerHTML;
+    document.querySelectorAll('.logo-img').forEach(function (n, i) { if (logos[i]) n.replaceWith(logos[i]); });
+  };
+  // Show everything on or above the screen at once; only blocks further down animate in
+  var settle = function () {
+    var els = [];
+    document.querySelectorAll('.rv,[data-count],.steps').forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) els.push(el);
+    });
+    els.forEach(function (el) { el.classList.add('in', 'now'); });
+    setTimeout(function () { els.forEach(function (el) { el.classList.remove('now'); }); }, 400);
   };
 
-  var running = null;
-  var go = function (url, type, pop) {
+  var running = null, turn = 0, pending = null;
+  var go = function (url, type, pop, still) {
     var target = url.href;
+    if (!pop && pending === target) return;   // double tap
+    pending = target;
+    busy = true;
+    clearTimeout(saveTimer);
+    var mine = ++turn;
     fetchPage(target).then(function (html) {
       var nd = new DOMParser().parseFromString(html, 'text/html');
+      return ready(nd, target).then(function () { return nd; });
+    }).then(function (nd) {
+      if (mine !== turn) return;              // a newer tap took over
       var swap = function () {
         if (!pop) {
           saveScroll();
           idx += 1;
           history.pushState({ plc: idx, y: 0 }, '', target);
         }
+        shown = pageKey(url);
         apply(nd);
         var y = 0;
         if (pop && history.state && typeof history.state.y === 'number') y = history.state.y;
@@ -95,24 +162,29 @@
           if (el) y = el.getBoundingClientRect().top + window.scrollY - 80;
         }
         window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+        settle();
         init();
         onScroll();
+        pending = null;
+        busy = false;
       };
       if (running) { try { running.skipTransition(); } catch (x) {} }
-      ['vt-push', 'vt-back', 'vt-fade'].forEach(function (c) { doc.classList.remove(c); });
-      if (document.startViewTransition && !reduce) {
-        doc.classList.add('vt-' + type);
+      ['vt', 'vt-push', 'vt-back', 'vt-fade'].forEach(function (c) { doc.classList.remove(c); });
+      if (document.startViewTransition && !reduce && !still) {
+        doc.classList.add('vt', 'vt-' + type);
         var t = document.startViewTransition(swap);
         running = t;
-        t.finished.finally(function () { if (running === t) { running = null; doc.classList.remove('vt-' + type); } });
+        t.ready.catch(function () {});
+        t.finished.catch(function () {}).then(function () { if (running === t) { running = null; doc.classList.remove('vt', 'vt-' + type); } });
       } else {
         swap();
-        if (!reduce) {
+        if (!reduce && !still) {
           document.body.classList.add('enter-' + type);
           setTimeout(function () { document.body.classList.remove('enter-' + type); }, 600);
         }
       }
     }).catch(function () {
+      if (mine !== turn) return;
       // Network or hosting problem: do a normal page load instead
       try { sessionStorage.setItem('plc-vt', type); } catch (x) {}
       location.href = target;
@@ -122,6 +194,15 @@
   document.addEventListener('click', function (ev) {
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     var a = ev.target.closest && ev.target.closest('a[href]');
+    if (canRoute && !busy && a && a.hash && a.origin === location.origin && pageKey(a) === shown) saveScroll();
+    if (canRoute && a && !a.hash && (!a.target || a.target === '_self') && a.origin === location.origin &&
+        pageKey(a) === shown && pageKey(location) === shown) {
+      // Already on this page (logo, current language): glide to the top instead of reloading
+      ev.preventDefault();
+      turn += 1; pending = null; busy = false;
+      window.scrollTo({ top: 0, left: 0, behavior: reduce ? 'instant' : 'smooth' });
+      return;
+    }
     var url = internal(a);
     if (!url) return;
     var type = a.getAttribute('data-vt') || 'push';
@@ -131,10 +212,26 @@
   });
 
   window.addEventListener('popstate', function (ev) {
-    if (!canRoute || !ev.state || !ev.state.plc) { if (canRoute) location.reload(); return; }
-    var type = ev.state.plc < idx ? 'back' : 'push';
-    idx = ev.state.plc;
-    go(new URL(location.href), type, true);
+    if (!canRoute) return;
+    clearTimeout(saveTimer);
+    var st = ev.state;
+    if (pageKey(location) === shown) {
+      // Same page: a menu link to a section, or Back / Forward between sections
+      turn += 1; pending = null; busy = false;
+      if (st && st.plc) {
+        idx = st.plc;
+        window.scrollTo({ top: st.y || 0, left: 0, behavior: 'instant' });
+        settle();
+      } else {
+        idx += 1;
+        history.replaceState({ plc: idx, y: window.scrollY }, '');
+      }
+      return;
+    }
+    var type = st && st.plc && st.plc > idx ? 'push' : 'back';
+    if (st && st.plc) idx = st.plc;
+    // iPhone's swipe-back already moves the page, so do not slide it a second time
+    go(new URL(location.href), type, true, ev.hasUAVisualTransition === true);
   });
 
   // Load pages in the background before they are tapped, so the slide starts instantly
@@ -181,8 +278,9 @@
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
         var el = en.target;
+        var done = el.classList.contains('in');
         el.classList.add('in');
-        if (el.hasAttribute('data-count')) count(el);
+        if (el.hasAttribute('data-count') && !done) count(el);
         io.unobserve(el);
       });
     }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });

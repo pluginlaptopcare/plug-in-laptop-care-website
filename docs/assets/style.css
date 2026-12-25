@@ -43,7 +43,8 @@ section{padding:110px 0;position:relative}
 .logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#2563eb,#06b6d4);box-shadow:0 6px 24px -6px rgba(34,211,238,.7)}
 .menu{display:flex;gap:2px}
 .menu a,.langs a{white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:99px;color:rgba(255,255,255,.78);text-decoration:none;font-weight:600;font-size:15px;transition:color .2s,background .2s}
-.menu a:hover,.menu a[aria-current]{color:#fff;background:rgba(255,255,255,.08)}
+.menu a:hover{color:#fff;background:rgba(255,255,255,.16)}
+.menu a.on,html:not(.js) .menu a[aria-current]{color:var(--night);background:#fff}
 .langs{display:flex;gap:2px;padding:3px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
 .langs a{min-height:36px;padding:0 11px;font-size:14px}
 .langs a[aria-current]{background:#fff;color:var(--night)}
@@ -287,8 +288,11 @@ html[lang=gu] .phero h1,html[lang=hi] .phero h1{letter-spacing:0;line-height:1.1
 :root{--ios:cubic-bezier(.32,.72,0,1)}
 ::view-transition-group(*){animation-duration:.5s;animation-timing-function:var(--ios)}
 ::view-transition-group(topbar),::view-transition-group(actionbar){animation:none}
-::view-transition-old(topbar),::view-transition-old(actionbar){animation:.2s linear both vt-fade-out}
-::view-transition-new(topbar),::view-transition-new(actionbar){animation:.2s linear both vt-fade-in}
+/* Header and bottom bar stay solid while the page moves underneath */
+::view-transition-old(topbar),::view-transition-old(actionbar){display:none}
+::view-transition-new(topbar),::view-transition-new(actionbar){animation:none;opacity:1}
+::view-transition{background:#050a1a}
+html.vt .top{background:#050a1a}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.5s;animation-timing-function:var(--ios);animation-fill-mode:both;mix-blend-mode:normal;will-change:transform}
 ::view-transition-old(root){animation-name:vt-push-out}
 ::view-transition-new(root){animation-name:vt-push-in;box-shadow:-24px 0 48px rgba(0,0,0,.28)}
@@ -298,9 +302,8 @@ html.vt-back::view-transition-old(root){animation-name:vt-pop-out;z-index:2;box-
 html.vt-back::view-transition-new(root){animation-name:vt-pop-in;z-index:1;box-shadow:none}
 @keyframes vt-pop-out{to{transform:translate3d(100%,0,0)}}
 @keyframes vt-pop-in{from{transform:translate3d(-28%,0,0);opacity:.55}}
-html.vt-fade::view-transition-old(root){animation:.3s ease both vt-fade-out}
+html.vt-fade::view-transition-old(root){animation:none}
 html.vt-fade::view-transition-new(root){animation:.4s var(--ios) both vt-fade-in;box-shadow:none}
-html.vt-fade::view-transition-old(topbar),html.vt-fade::view-transition-new(topbar){animation-duration:.3s}
 @keyframes vt-fade-out{to{opacity:0}}
 @keyframes vt-fade-in{from{opacity:0}}
 /* Fallback for browsers without view transitions: the new page glides in */
@@ -322,6 +325,10 @@ body.enter-fade>:not(.top):not(.mbar){animation:vt-fade-in .4s ease both}
 .intro :is(.hero,.phero) .rv.d1{animation-delay:.08s}.intro :is(.hero,.phero) .rv.d2{animation-delay:.16s}.intro :is(.hero,.phero) .rv.d3{animation-delay:.24s}
 @keyframes rise{from{opacity:0;transform:translateY(32px) scale(.985)}}
 .js .rv.d1{transition-delay:.08s}.js .rv.d2{transition-delay:.16s}.js .rv.d3{transition-delay:.24s}
+
+/* Already on screen after a page change: no fade-in */
+
+.js .rv.now{transition:none!important}
 
 @media (max-width:1240px){
   .mbtn{display:grid;order:3}

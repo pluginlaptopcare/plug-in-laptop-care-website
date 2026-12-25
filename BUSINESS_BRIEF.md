@@ -14,7 +14,7 @@ Source: the owner's "Plug In Laptop Care – Google Business Profile audit" doc.
 - Address: 26, Gayatri Park Society, near Abhilasha Char Rasta, New Sama Road (Abhilasha–Canal Rd), Vadodara 390024
 - Plus code: 85WP+H6 Vadodara
 - Phone: +91 90990 07532
-- WhatsApp: 94274 78783 (shown on Instagram, not on Google)
+- WhatsApp: 90990 07532, same as the phone (owner correction, 25 Dec 2026; the old number 94274 78783 may still show on Instagram)
 - Instagram: @plc_vadodara. Facebook: "Refurbished Laptop Plug In Laptop Care"
 - Hours: Mon, Tue, Thu, Fri, Sat, Sun 10 AM–1:30 PM and 5–7 PM; Wednesday 10 AM–1:30 PM and 4:30–7 PM
 - Google category: Computer repair service. Rating 4.9★ from 130 Google reviews.
